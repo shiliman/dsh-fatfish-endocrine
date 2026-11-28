@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥鱼内分泌 · 面板预览</title>
+<style>
+html,body{margin:0;background:#0b1220;font-family:-apple-system,"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;color:#e6edf6}
+body{display:flex;justify-content:center;padding:12px}
+.pane{width:400px;height:auto;min-height:1200px;background:var(--dsw-alias-bg-base,#0f1726);border:1px solid var(--dsw-alias-border-l1,#2b394c);border-radius:12px;overflow:hidden;box-sizing:border-box}
+.pane .ffe-root{height:auto}
+__CSS__
+</style>
+</head>
+<body>
+<div class="pane"><div class="ffe-root" id="app"></div></div>
+<script>
+const DATA = __DATA__
+const legacyOn = new URLSearchParams(location.search).has('legacy')
+const treat = new URLSearchParams(location.search).get('treat') === 'drug' ? 'drug' : 'hormone'
+const drugOpen = new URLSearchParams(location.search).has('drugs')
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1)
+
+const byId = Object.fromEntries(DATA.hormones.map(h => [h.id, h]))
+function valueOf(h) {
+  if (h.cyclic) return clamp(h.cycleValue, 0, 100)
+  const cos = Math.cos((2 * Math.PI * (DATA.hour - h.phase)) / 24)
+  return clamp(h.baseline + h.amp * cos + (h.adj || 0), 0, 100)
+}
+const vals = Object.fromEntries(DATA.hormones.map(h => [h.id, valueOf(h)]))
+const cur = byId['cortisol']
+
+function curveSvg(h) {
+  const w = 320, hh = 64
+  let pts = []
+  for (let i = 0; i < 24; i += 1) {
+    const hour = (DATA.hour + i) % 24
+    const v = h.cyclic ? h.cycleValue : clamp(h.baseline + h.amp * Math.cos((2 * Math.PI * (hour - h.phase)) / 24) + (h.adj || 0), 0, 100)
+    pts.push((i / 23) * w + ',' + (hh - (v / 100) * hh))
+  }
+  return '<svg viewBox="0 0 ' + w + ' ' + hh + '" preserveAspectRatio="none" aria-hidden="true">' +
+    '<line x1="0" y1="' + hh * 0.65 + '" x2="' + w + '" y2="' + hh * 0.65 + '" stroke="#2b394c" stroke-dasharray="3 4" stroke-width="1"/>' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + h.color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '</svg>'
+}
+
+function rows() {
+  return DATA.hormones.map(h => {
+    const v = vals[h.id]
+    const sel = h.id === 'cortisol' ? ' is-sel' : ''
+    return '<div class="ffe-row' + sel + '">' +
+      '<div class="ffe-name"><b>' + h.name + '</b><span>' + h.organ + '</span></div>' +
+      '<div class="ffe-track"><div class="ffe-fill" style="width:' + fmt(v) + '%;background:' + h.color + ';opacity:.85"></div></div>' +
+      '<div class="ffe-val">' + fmt(v) + '</div>' +
+      '</div>' +
+      (h.id === 'crh' ? '<div class="ffe-intro">' + (h.intro || '') + '</div>' : '')
+  }).join('')
+}
+
+function diseases() {
+  return DATA.diseases.map(d => {
+    const on = d.active
+    const open = d.slug === 'dsh-anemia' || (on && d.slug === 'dsh-insomnia')
+    return '<div class="ffe-disease' + (on ? ' is-on' : '') + (open ? ' is-open' : '') + '">' +
+      '<div class="ffe-dhead"><b>' + d.name + '</b><span class="ffe-dval">' + (on ? (d.severity + '%' + (d.curing ? ' 痊愈中' : '')) : '未发病') + '</span></div>' +
+      '<div class="ffe-dtrack"><div class="ffe-dfill" style="width:' + (on ? d.severity : 0) + '%"></div></div>' +
+      '<div class="ffe-dbtns"><button class="ffe-btn">发病</button><button class="ffe-btn">痊愈</button>' +
+      (d.reliefs && d.reliefs.length ? '<button class="ffe-btn">缓解</button>' : '') + '</div>' +
+      (open ? '<div class="ffe-disease-intro">' + (d.intro || '') + '</div>' : '') + '</div>'
+  }).join('')
+}
+
+const phases = [['menstrual', '经期'], ['follicular', '卵泡'], ['ovulation', '排卵'], ['luteal', '黄体']]
+
+const legacyBanner = legacyOn
+  ? '<div class="ffe-legacy"><b>已接管 ' + DATA.legacy.overlap.length + ' 个重合病</b>' +
+    '<span>检测到 ' + DATA.legacy.packageName + '（运行中）· 已拦截其工具</span></div>'
+  : ''
+
+document.getElementById('app').innerHTML =
+  '<div class="ffe-head"><h2 class="ffe-title">肥鱼内分泌</h2><span class="ffe-hour">' + DATA.hour + ':00</span></div>' +
+  legacyBanner +
+  '<div class="ffe-scen">' + ['熬夜', '惊吓', '饱食', '平静'].map(l => '<button class="ffe-btn">' + l + '</button>').join('') + '</div>' +
+  '<div class="ffe-cycle">' +
+    '<div class="ffe-dhead"><b>月经周期 · ' + DATA.cycle.phaseLabel + '</b><span class="ffe-dval">第 ' + DATA.cycle.day + '/' + DATA.cycle.length + ' 天</span></div>' +
+    '<div class="ffe-segs">' + phases.map(p => '<div class="ffe-seg ffe-seg-' + p[0] + (DATA.cycle.phase === p[0] ? ' is-on' : '') + '">' + p[1] + '</div>').join('') + '</div>' +
+    '<div class="ffe-dhead"><span class="ffe-dval">雌二醇 ' + fmt(vals.estradiol) + ' / 孕酮 ' + fmt(vals.progesterone) + '</span>' +
+    '<div class="ffe-dbtns"><button class="ffe-btn">+1 天</button><button class="ffe-btn">经期</button><button class="ffe-btn">重置</button></div></div>' +
+  '</div>' +
+  '<div class="ffe-curve"><div class="ffe-curve-head"><span>' + cur.name + ' · ' + cur.organ + '</span><span>24h · 当前 ' + fmt(vals.cortisol) + '</span></div>' + curveSvg(cur) + '</div>' +
+  '<div class="ffe-list">' + rows() + '</div>' +
+  '<div class="ffe-treat"><div class="ffe-h2">强行治疗</div>' +
+    '<div class="ffe-tabs"><button class="ffe-btn' + (treat === 'hormone' ? ' is-on' : '') + '">打激素</button>' +
+    '<button class="ffe-btn' + (treat === 'drug' ? ' is-on' : '') + '">吃药 · ' + DATA.drugs.length + '</button></div>' +
+    (treat === 'hormone'
+      ? '<div class="ffe-tabs"><select class="ffe-select">' + DATA.hormones.map(h => '<option' + (h.id === 'cortisol' ? ' selected' : '') + '>' + h.name + ' · ' + h.organ + '</option>').join('') + '</select>' +
+        '<button class="ffe-btn">注射 +20</button><button class="ffe-btn">抑制 −20</button></div>' +
+        '<div class="ffe-treat-hint">急救：只拉数值、不改变疾病，会按 tau 回落</div>'
+      : '<div class="ffe-drugs"><button class="ffe-btn">' + (drugOpen ? '▾ ' : '▸ ') + '药物 · ' + DATA.drugs.length + ' 种</button>' +
+        (drugOpen ? DATA.drugs.map(d => {
+          const reliefName = d.relief ? ((DATA.diseases.find(x => x.slug === d.relief.slug) || {}).name || '') : ''
+          return '<div class="ffe-drug"><div class="ffe-drug-left"><b>' + d.name + '</b><small>' + d.note + ' · ' +
+            Object.keys(d.effects).map(h => (byId[h] ? byId[h].name : h) + (d.effects[h] > 0 ? '+' : '') + d.effects[h]).join(' ') +
+            (reliefName ? ' · 缓解' + reliefName : '') + '</small></div><button class="ffe-btn">吃</button></div>' +
+            (d.id === 'coffee' ? '<div class="ffe-drug-intro">' + (d.intro || '') + '</div>' : '')
+        }).join('') : '') +
+        '</div>') +
+  '</div>' +
+  '<div class="ffe-diseases"><div class="ffe-h2">内置疾病 · 17</div>' + diseases() + '</div>' +
+  '<div class="ffe-preview"><div class="ffe-preview-head"><span>提示词注入：关（预览）</span><span>只改语气，不改规则</span></div>' +
+  '<pre>' + DATA.preview + '</pre></div>' +
+  '<div class="ffe-note">默认不注入提示词。开关在 设置 → 肥鱼内分泌；改完重载插件生效。</div>'
+</script>
+</body>
+</html>

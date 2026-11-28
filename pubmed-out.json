@@ -1,0 +1,756 @@
+[
+  {
+    "slug": "carpal-tunnel",
+    "term": "hypothyroidism carpal tunnel syndrome",
+    "ids": [
+      "38697747",
+      "28846321"
+    ],
+    "recs": [
+      {
+        "pmid": "38697747",
+        "title": "Carpal tunnel syndrome.",
+        "journal": "Handbook of clinical neurology",
+        "year": "2024"
+      },
+      {
+        "pmid": "28846321",
+        "title": "Carpal Tunnel Syndrome.",
+        "journal": "",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "frozen-shoulder",
+    "term": "hypothyroidism frozen shoulder",
+    "ids": [
+      "41156183",
+      "30811157"
+    ],
+    "recs": [
+      {
+        "pmid": "41156183",
+        "title": "Frozen Shoulder as a Systemic Immunometabolic Disorder: The Roles of Estrogen, Thyroid Dysfunction, Endothelial Health, Lifestyle, and Clinical Implications.",
+        "journal": "Journal of clinical medicine",
+        "year": "2025"
+      },
+      {
+        "pmid": "30811157",
+        "title": "Adhesive Capsulitis: Diagnosis and Management.",
+        "journal": "American family physician",
+        "year": "2019"
+      }
+    ]
+  },
+  {
+    "slug": "dry-eye",
+    "term": "hypothyroidism dry eye",
+    "ids": [
+      "34620766",
+      "36114138"
+    ],
+    "recs": [
+      {
+        "pmid": "34620766",
+        "title": "Unilateral Dry Eye Due to Possible Isolated Parasympathetic Denervation of the Lacrimal Gland in a Woman With Hypothyroidism.",
+        "journal": "Cornea",
+        "year": "2022"
+      },
+      {
+        "pmid": "36114138",
+        "title": "Analysis of diagnostic tests in patients with dry eye and hypothyroidism: an observational study.",
+        "journal": "Archivos de la Sociedad Espanola de Oftalmologia",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "anemia",
+    "term": "hypothyroidism anemia",
+    "ids": [
+      "10518398",
+      "12371391"
+    ],
+    "recs": [
+      {
+        "pmid": "10518398",
+        "title": "[Anemia in hypothyroidism].",
+        "journal": "Medicinski pregled",
+        "year": "1999"
+      },
+      {
+        "pmid": "12371391",
+        "title": "[Anemia in hypothyroidism].",
+        "journal": "Polskie Archiwum Medycyny Wewnetrznej",
+        "year": "2002"
+      }
+    ]
+  },
+  {
+    "slug": "hyperthyroid",
+    "term": "hyperthyroidism insomnia sleep",
+    "ids": [
+      "34504473",
+      "5648893"
+    ],
+    "recs": [
+      {
+        "pmid": "34504473",
+        "title": "Thyroid Dysfunction and Sleep Disorders.",
+        "journal": "Frontiers in endocrinology",
+        "year": "2021"
+      },
+      {
+        "pmid": "5648893",
+        "title": "On \"electrosleep\" therapy.",
+        "journal": "The Psychiatric quarterly",
+        "year": "1968"
+      }
+    ]
+  },
+  {
+    "slug": "constipation",
+    "term": "hypothyroidism constipation",
+    "ids": [
+      "28336049",
+      "33983002"
+    ],
+    "recs": [
+      {
+        "pmid": "28336049",
+        "title": "Hypothyroidism.",
+        "journal": "Lancet (London, England)",
+        "year": "2017"
+      },
+      {
+        "pmid": "33983002",
+        "title": "Hypothyroidism: Diagnosis and Treatment.",
+        "journal": "American family physician",
+        "year": "2021"
+      }
+    ]
+  },
+  {
+    "slug": "urticaria",
+    "term": "chronic urticaria thyroid autoimmunity",
+    "ids": [],
+    "recs": []
+  },
+  {
+    "slug": "cystitis",
+    "term": "postmenopausal estrogen recurrent urinary tract infection",
+    "ids": [
+      "31232721",
+      "37178856"
+    ],
+    "recs": [
+      {
+        "pmid": "31232721",
+        "title": "Vaginal Estrogen for the Prevention of Recurrent Urinary Tract Infection in Postmenopausal Women: A Randomized Clinical Trial.",
+        "journal": "Female pelvic medicine & reconstructive surgery",
+        "year": "2021"
+      },
+      {
+        "pmid": "37178856",
+        "title": "Efficacy of vaginal estrogen for recurrent urinary tract infection prevention in hypoestrogenic women.",
+        "journal": "American journal of obstetrics and gynecology",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "gerd",
+    "term": "progesterone gastroesophageal reflux lower esophageal sphincter",
+    "ids": [
+      "8257464",
+      "29199166"
+    ],
+    "recs": [
+      {
+        "pmid": "8257464",
+        "title": "Gastrointestinal motility disorders during pregnancy.",
+        "journal": "Annals of internal medicine",
+        "year": "1993"
+      },
+      {
+        "pmid": "29199166",
+        "title": "Which drugs are risk factors for the development of gastroesophageal reflux disease?",
+        "journal": "The Turkish journal of gastroenterology : the official journal of Turkish Society of Gastroenterology",
+        "year": "2017"
+      }
+    ]
+  },
+  {
+    "slug": "gout",
+    "term": "insulin resistance hyperuricemia gout",
+    "ids": [
+      "39191722",
+      "33399399"
+    ],
+    "recs": [
+      {
+        "pmid": "39191722",
+        "title": "Hyperuricemia and its related diseases: mechanisms and advances in therapy.",
+        "journal": "Signal transduction and targeted therapy",
+        "year": "2024"
+      },
+      {
+        "pmid": "33399399",
+        "title": "The role of diet in hyperuricemia and gout.",
+        "journal": "Current opinion in rheumatology",
+        "year": "2021"
+      }
+    ]
+  },
+  {
+    "slug": "sleep-apnea",
+    "term": "obstructive sleep apnea testosterone cortisol insulin resistance",
+    "ids": [
+      "36152143",
+      "26216211"
+    ],
+    "recs": [
+      {
+        "pmid": "36152143",
+        "title": "Sleep, testosterone and cortisol balance, and ageing men.",
+        "journal": "Reviews in endocrine & metabolic disorders",
+        "year": "2022"
+      },
+      {
+        "pmid": "26216211",
+        "title": "The impact of sleep on age-related sarcopenia: Possible connections and clinical implications.",
+        "journal": "Ageing research reviews",
+        "year": "2015"
+      }
+    ]
+  },
+  {
+    "slug": "migraine",
+    "term": "melatonin migraine",
+    "ids": [
+      "40378325",
+      "30653130"
+    ],
+    "recs": [
+      {
+        "pmid": "40378325",
+        "title": "Migraine Headache Prophylaxis.",
+        "journal": "American family physician",
+        "year": "2025"
+      },
+      {
+        "pmid": "30653130",
+        "title": "Therapeutic role of melatonin in migraine prophylaxis: A systematic review.",
+        "journal": "Medicine",
+        "year": "2019"
+      }
+    ]
+  },
+  {
+    "slug": "migraine-estrogen",
+    "term": "estrogen migraine women",
+    "ids": [
+      "40265504",
+      "35456034"
+    ],
+    "recs": [
+      {
+        "pmid": "40265504",
+        "title": "Migraine in women: a review.",
+        "journal": "Current opinion in neurology",
+        "year": "2025"
+      },
+      {
+        "pmid": "35456034",
+        "title": "Role of Estrogens in Menstrual Migraine.",
+        "journal": "Cells",
+        "year": "2022"
+      }
+    ]
+  },
+  {
+    "slug": "insomnia",
+    "term": "cortisol insomnia HPA axis",
+    "ids": [
+      "25905298",
+      "35091194"
+    ],
+    "recs": [
+      {
+        "pmid": "25905298",
+        "title": "HPA Axis and Sleep.",
+        "journal": "",
+        "year": "2000"
+      },
+      {
+        "pmid": "35091194",
+        "title": "HPA axis activity in patients with chronic insomnia: A systematic review and meta-analysis of case-control studies.",
+        "journal": "Sleep medicine reviews",
+        "year": "2022"
+      }
+    ]
+  },
+  {
+    "slug": "ibs",
+    "term": "irritable bowel syndrome CRH HPA axis",
+    "ids": [
+      "42560608",
+      "29354998"
+    ],
+    "recs": [
+      {
+        "pmid": "42560608",
+        "title": "Saikosaponin D Improves Diarrhea-Predominant Irritable Bowel Syndrome by Regulating the Brain-Gut Axis: Based on Changes in the Gut HMGB1-TLR4/NF-κB Pathway and Hypothalamic HPA Axis.",
+        "journal": "Digestive diseases and sciences",
+        "year": "2026"
+      },
+      {
+        "pmid": "29354998",
+        "title": "[Effects of heat-sensitive moxibustion on HPA axis in rats with irritable bowel syndrome].",
+        "journal": "Zhongguo zhen jiu = Chinese acupuncture & moxibustion",
+        "year": "2017"
+      }
+    ]
+  },
+  {
+    "slug": "bppv",
+    "term": "vitamin D benign paroxysmal positional vertigo",
+    "ids": [
+      "38474817",
+      "35878631"
+    ],
+    "recs": [
+      {
+        "pmid": "38474817",
+        "title": "Vitamin D Supplementation and Recurrence of Benign Paroxysmal Positional Vertigo.",
+        "journal": "Nutrients",
+        "year": "2024"
+      },
+      {
+        "pmid": "35878631",
+        "title": "Vitamin D Supplementation for Benign Paroxysmal Positional Vertigo: A Systematic Review.",
+        "journal": "Otology & neurotology : official publication of the American Otological Society, American Neurotology Society [and] European Academy of Otology and Neurotology",
+        "year": "2022"
+      }
+    ]
+  },
+  {
+    "slug": "kidney-stone",
+    "term": "primary hyperparathyroidism nephrolithiasis",
+    "ids": [
+      "36382756",
+      "25911000"
+    ],
+    "recs": [
+      {
+        "pmid": "36382756",
+        "title": "Normocalcemic primary hyperparathyroidism.",
+        "journal": "Archives of endocrinology and metabolism",
+        "year": "2022"
+      },
+      {
+        "pmid": "25911000",
+        "title": "Primary hyperparathyroidism and nephrolithiasis.",
+        "journal": "Annales d'endocrinologie",
+        "year": "2015"
+      }
+    ]
+  },
+  {
+    "slug": "plantar-fasciitis",
+    "term": "diabetes mellitus plantar fasciitis",
+    "ids": [
+      "31279734",
+      "19857837"
+    ],
+    "recs": [
+      {
+        "pmid": "31279734",
+        "title": "Plantar fasciitis in patients with type 1 and type 2 diabetes: A contemporary cohort study.",
+        "journal": "Journal of diabetes and its complications",
+        "year": "2019"
+      },
+      {
+        "pmid": "19857837",
+        "title": "Achilles lengthening procedures.",
+        "journal": "Foot and ankle clinics",
+        "year": "2009"
+      }
+    ]
+  },
+  {
+    "slug": "tinnitus",
+    "term": "hypothyroidism tinnitus",
+    "ids": [
+      "35233053",
+      "41296308"
+    ],
+    "recs": [
+      {
+        "pmid": "35233053",
+        "title": "Hypothyroidism and related comorbidities on the risks of developing tinnitus.",
+        "journal": "Scientific reports",
+        "year": "2022"
+      },
+      {
+        "pmid": "41296308",
+        "title": "Intracranial IgG4-related Disease: Insights from Two Cases.",
+        "journal": "The Journal of the Association of Physicians of India",
+        "year": "2025"
+      }
+    ]
+  },
+  {
+    "slug": "testosterone-anemia",
+    "term": "testosterone erythropoiesis anemia men",
+    "ids": [
+      "35414435",
+      "12744356"
+    ],
+    "recs": [
+      {
+        "pmid": "35414435",
+        "title": "Haematological actions of androgens.",
+        "journal": "Best practice & research. Clinical endocrinology & metabolism",
+        "year": "2022"
+      },
+      {
+        "pmid": "12744356",
+        "title": "Anemia, testosterone, and pituitary adenoma in men.",
+        "journal": "Journal of neurosurgery",
+        "year": "2003"
+      }
+    ]
+  },
+  {
+    "slug": "orthostatic",
+    "term": "hypothyroidism orthostatic hypotension",
+    "ids": [
+      "6720230",
+      "37809152"
+    ],
+    "recs": [
+      {
+        "pmid": "6720230",
+        "title": "Orthostatic hypotension associated with hypothyroidism.",
+        "journal": "Acta clinica Belgica",
+        "year": "1984"
+      },
+      {
+        "pmid": "37809152",
+        "title": "Levothyroxine Prescription Error: A Case Report.",
+        "journal": "Cureus",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "orthostatic-dm",
+    "term": "diabetes autonomic neuropathy orthostatic hypotension",
+    "ids": [
+      "41247746",
+      "30190008"
+    ],
+    "recs": [
+      {
+        "pmid": "41247746",
+        "title": "Peripheral Neuropathy: A Review.",
+        "journal": "JAMA",
+        "year": "2026"
+      },
+      {
+        "pmid": "30190008",
+        "title": "Orthostatic Hypotension: JACC State-of-the-Art Review.",
+        "journal": "Journal of the American College of Cardiology",
+        "year": "2018"
+      }
+    ]
+  },
+  {
+    "slug": "lumbar-disc",
+    "term": "vitamin D lumbar disc degeneration",
+    "ids": [
+      "38225869",
+      "35384074"
+    ],
+    "recs": [
+      {
+        "pmid": "38225869",
+        "title": "Vitamin D delays intervertebral disc degeneration and improves bone quality in ovariectomized rats.",
+        "journal": "Journal of orthopaedic research : official publication of the Orthopaedic Research Society",
+        "year": "2024"
+      },
+      {
+        "pmid": "35384074",
+        "title": "Vitamin D receptor gene polymorphism influence on lumbar intervertebral disc degeneration.",
+        "journal": "Clinical anatomy (New York, N.Y.)",
+        "year": "2022"
+      }
+    ]
+  },
+  {
+    "slug": "gastritis",
+    "term": "gastrin Helicobacter pylori gastritis",
+    "ids": [
+      "32449430",
+      "40411354"
+    ],
+    "recs": [
+      {
+        "pmid": "32449430",
+        "title": "The role of gastric microbiota in gastric cancer.",
+        "journal": "Gut microbes",
+        "year": "2020"
+      },
+      {
+        "pmid": "40411354",
+        "title": "The central role of gastrin in Helicobacter pylori gastric carcinogenesis.",
+        "journal": "Scandinavian journal of gastroenterology",
+        "year": "2025"
+      }
+    ]
+  },
+  {
+    "slug": "periodontitis",
+    "term": "diabetes periodontitis tooth loss",
+    "ids": [
+      "36862360",
+      "32385881"
+    ],
+    "recs": [
+      {
+        "pmid": "36862360",
+        "title": "Osteoimmunology in Periodontitis and Orthodontic Tooth Movement.",
+        "journal": "Current osteoporosis reports",
+        "year": "2023"
+      },
+      {
+        "pmid": "32385881",
+        "title": "Diabetes as a potential risk for periodontitis: association studies.",
+        "journal": "Periodontology 2000",
+        "year": "2020"
+      }
+    ]
+  },
+  {
+    "slug": "periodontitis-vd",
+    "term": "vitamin D periodontitis",
+    "ids": [
+      "28516265",
+      "38541146"
+    ],
+    "recs": [
+      {
+        "pmid": "28516265",
+        "title": "The vitamin D deficiency pandemic: Approaches for diagnosis, treatment and prevention.",
+        "journal": "Reviews in endocrine & metabolic disorders",
+        "year": "2017"
+      },
+      {
+        "pmid": "38541146",
+        "title": "Vitamin D Deficiency, Chronic Kidney Disease and Periodontitis.",
+        "journal": "Medicina (Kaunas, Lithuania)",
+        "year": "2024"
+      }
+    ]
+  },
+  {
+    "slug": "eczema",
+    "term": "chronic stress cortisol atopic dermatitis",
+    "ids": [
+      "32276734",
+      "39506493"
+    ],
+    "recs": [
+      {
+        "pmid": "32276734",
+        "title": "Stress-induced Interaction of Skin Immune Cells, Hormones, and Neurotransmitters.",
+        "journal": "Clinical therapeutics",
+        "year": "2020"
+      },
+      {
+        "pmid": "39506493",
+        "title": "Impact of Chronic Moderate Psychological Stress on Skin Aging: Exploratory Clinical Study and Cellular Functioning.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2025"
+      }
+    ]
+  },
+  {
+    "slug": "cervical",
+    "term": "vitamin D chronic neck pain",
+    "ids": [
+      "38734042",
+      "31651575"
+    ],
+    "recs": [
+      {
+        "pmid": "38734042",
+        "title": "Serum Vitamin D and Chronic Musculoskeletal Pain: A Cross-Sectional Study of 349,221 Adults in the UK.",
+        "journal": "The journal of pain",
+        "year": "2024"
+      },
+      {
+        "pmid": "31651575",
+        "title": "Vitamin D insufficiency increases risk of chronic pain among African Americans experiencing motor vehicle collision.",
+        "journal": "Pain",
+        "year": "2020"
+      }
+    ]
+  },
+  {
+    "slug": "rhinitis",
+    "term": "thyroid autoimmunity allergic rhinitis",
+    "ids": [
+      "38756207",
+      "30020687"
+    ],
+    "recs": [
+      {
+        "pmid": "38756207",
+        "title": "AWMF mold guideline \"Medical clinical diagnostics for indoor mold exposure\" - Update 2023 AWMF Register No. 161/001.",
+        "journal": "Allergologie select",
+        "year": "2024"
+      },
+      {
+        "pmid": "30020687",
+        "title": "Immediate Hypersensitivity Reactions (Archived).",
+        "journal": "",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "vocal-nodule",
+    "term": "hypothyroidism voice dysphonia",
+    "ids": [
+      "31288958",
+      "35488756"
+    ],
+    "recs": [
+      {
+        "pmid": "31288958",
+        "title": "Laboratory Evaluation of Spasmodic Dysphonia.",
+        "journal": "Journal of voice : official journal of the Voice Foundation",
+        "year": "2020"
+      },
+      {
+        "pmid": "35488756",
+        "title": "[Optimization of an integrated approach to voice correction for endocrinopathies (analytical review)].",
+        "journal": "Problemy endokrinologii",
+        "year": "2022"
+      }
+    ]
+  },
+  {
+    "slug": "motion-sickness",
+    "term": "motion sickness vestibular autonomic",
+    "ids": [
+      "10097881",
+      "11902170"
+    ],
+    "recs": [
+      {
+        "pmid": "10097881",
+        "title": "Vestibular autonomic regulation (including motion sickness and the mechanism of vomiting).",
+        "journal": "Current opinion in neurology",
+        "year": "1999"
+      },
+      {
+        "pmid": "11902170",
+        "title": "Space motion sickness.",
+        "journal": "Acta astronautica",
+        "year": "1979"
+      }
+    ]
+  },
+  {
+    "slug": "chilblain",
+    "term": "chilblains autoimmune thyroid",
+    "ids": [
+      "35551623",
+      "34856663"
+    ],
+    "recs": [
+      {
+        "pmid": "35551623",
+        "title": "Analysis of clinical characteristics of children with Aicardi-Goutieres syndrome in China.",
+        "journal": "World journal of pediatrics : WJP",
+        "year": "2022"
+      },
+      {
+        "pmid": "34856663",
+        "title": "[Clinical characteristics of 25 patients with type Ⅰ interferonopathies].",
+        "journal": "Zhonghua er ke za zhi = Chinese journal of pediatrics",
+        "year": "2021"
+      }
+    ]
+  },
+  {
+    "slug": "athlete-foot",
+    "term": "diabetes tinea pedis",
+    "ids": [
+      "29262247",
+      "33891512"
+    ],
+    "recs": [
+      {
+        "pmid": "29262247",
+        "title": "Tinea Pedis.",
+        "journal": "",
+        "year": "2023"
+      },
+      {
+        "pmid": "33891512",
+        "title": "Onychomycosis and Tinea Pedis in the Feet of Patients With Diabetes.",
+        "journal": "The international journal of lower extremity wounds",
+        "year": "2023"
+      }
+    ]
+  },
+  {
+    "slug": "stomatitis",
+    "term": "vitamin B12 deficiency recurrent aphthous stomatitis",
+    "ids": [
+      "33103958",
+      "21812866"
+    ],
+    "recs": [
+      {
+        "pmid": "33103958",
+        "title": "Role of vitamin B12 in treating recurrent aphthous stomatitis: A review.",
+        "journal": "International journal for vitamin and nutrition research. Internationale Zeitschrift fur Vitamin- und Ernahrungsforschung. Journal international de vitaminologie et de nutrition",
+        "year": "2022"
+      },
+      {
+        "pmid": "21812866",
+        "title": "Urban legends: recurrent aphthous stomatitis.",
+        "journal": "Oral diseases",
+        "year": "2011"
+      }
+    ]
+  },
+  {
+    "slug": "angular-cheilitis",
+    "term": "iron deficiency angular cheilitis",
+    "ids": [
+      "30431729",
+      "16978405"
+    ],
+    "recs": [
+      {
+        "pmid": "30431729",
+        "title": "Differential Diagnosis of Cheilitis - How to Classify Cheilitis?",
+        "journal": "Acta clinica Croatica",
+        "year": "2018"
+      },
+      {
+        "pmid": "16978405",
+        "title": "Plummer-Vinson syndrome.",
+        "journal": "Orphanet journal of rare diseases",
+        "year": "2006"
+      }
+    ]
+  }
+]

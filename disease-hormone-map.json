@@ -1,0 +1,882 @@
+{
+  "version": "0.1.0",
+  "generatedFor": "fatfish-endocrine / 病态插件 40 病",
+  "legend": {
+    "A": "临床指南、系统综述或队列研究明确该病与某内分泌轴相关",
+    "B": "有观察研究或机制综述支持，但非该病核心机制",
+    "C": "仅机制推断或间接证据，文献不足以单独支撑",
+    "D": "未找到直接内分泌证据，不硬编"
+  },
+  "axes": {
+    "HPA": "下丘脑-垂体-肾上腺：CRH / ACTH / 皮质醇",
+    "HPT": "下丘脑-垂体-甲状腺：TRH / TSH / T4 / T3",
+    "HPG": "下丘脑-垂体-性腺：GnRH / LH / FSH / 睾酮 / 雌激素",
+    "胰岛": "胰岛素 / 胰高血糖素 / 胰岛素抵抗",
+    "骨钙": "PTH / 维生素 D / 骨代谢",
+    "胃肠": "胃泌素 / 胃动素 / 5-HT / VIP / GLP-1",
+    "松果体": "褪黑素与昼夜节律",
+    "肾上腺髓质": "肾上腺素 / 去甲肾上腺素",
+    "ADH": "垂体后叶：抗利尿激素 / 夜尿与渗透压",
+    "免疫": "胸腺素与免疫-内分泌交互"
+  },
+  "diseases": [
+    {
+      "slug": "dsh-anemia",
+      "name": "贫血",
+      "axis": [
+        "HPT",
+        "HPG"
+      ],
+      "hormones": {
+        "t4": -12,
+        "testosterone": -8
+      },
+      "evidence": "B",
+      "pmids": [
+        "10518398",
+        "35414435"
+      ],
+      "note": "甲减可致正细胞/大细胞贫血；雄激素低下削弱促红作用。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-angular-cheilitis",
+      "name": "口角炎",
+      "axis": [
+        "免疫"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "16978405"
+      ],
+      "note": "主因铁/B 族维生素缺乏；糖尿病高糖环境易继发感染。",
+      "fit": "external",
+      "fitWhy": "营养/感染"
+    },
+    {
+      "slug": "dsh-athlete-foot",
+      "name": "脚气（足癣）",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "33891512"
+      ],
+      "note": "糖尿病与足癣/甲癣共病率升高。",
+      "fit": "external",
+      "fitWhy": "真菌感染"
+    },
+    {
+      "slug": "dsh-bppv",
+      "name": "耳石症",
+      "axis": [
+        "骨钙"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "38474817",
+        "35878631"
+      ],
+      "note": "维生素 D 不足与 BPPV 复发相关，补维 D 降低复发。",
+      "fit": "external",
+      "fitWhy": "耳石脱落"
+    },
+    {
+      "slug": "dsh-carpal-tunnel",
+      "name": "腕管综合征",
+      "axis": [
+        "HPT",
+        "HPG"
+      ],
+      "hormones": {
+        "t4": -12
+      },
+      "evidence": "B",
+      "pmids": [
+        "38697747"
+      ],
+      "note": "甲减、妊娠、糖尿病是已知相关因素。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-cervical",
+      "name": "颈椎病",
+      "axis": [
+        "骨钙"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "38734042"
+      ],
+      "note": "维 D 与慢性肌骨痛相关，非颈椎病特异机制。",
+      "fit": "external",
+      "fitWhy": "姿势/退变"
+    },
+    {
+      "slug": "dsh-chilblain",
+      "name": "冻疮",
+      "axis": [
+        "免疫"
+      ],
+      "hormones": {},
+      "evidence": "D",
+      "pmids": [],
+      "note": "未找到直接内分泌证据；按寒冷-血管机制处理。",
+      "fit": "external",
+      "fitWhy": "寒冷刺激"
+    },
+    {
+      "slug": "dsh-constipation",
+      "name": "便秘",
+      "axis": [
+        "HPT"
+      ],
+      "hormones": {
+        "t4": -15
+      },
+      "evidence": "B",
+      "pmids": [
+        "20351569"
+      ],
+      "note": "甲减使胃肠蠕动减慢；糖尿病自主神经病变亦可致便秘。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-cystitis",
+      "name": "膀胱炎",
+      "axis": [
+        "HPG"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "31232721"
+      ],
+      "note": "绝经后雌激素缺乏→泌尿生殖道萎缩→复发感染；局部雌激素可降低复发。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-de-quervain",
+      "name": "腱鞘炎",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "与糖尿病/甲减弱关联，证据不足。",
+      "fit": "external",
+      "fitWhy": "重复劳损"
+    },
+    {
+      "slug": "dsh-dry-eye",
+      "name": "干眼",
+      "axis": [
+        "HPG",
+        "HPT"
+      ],
+      "hormones": {
+        "testosterone": -8
+      },
+      "evidence": "B",
+      "pmids": [
+        "24689906",
+        "36114138"
+      ],
+      "note": "雄激素缺乏降低睑板腺/泪腺功能；甲减与 Graves 眼病亦可致干眼。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-eczema",
+      "name": "湿疹",
+      "axis": [
+        "HPA"
+      ],
+      "hormones": {
+        "cortisol": 8
+      },
+      "evidence": "B",
+      "pmids": [
+        "32276734"
+      ],
+      "note": "慢性心理应激经 HPA/皮质醇影响皮肤免疫细胞与屏障。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-flat-foot",
+      "name": "扁平足",
+      "axis": [],
+      "hormones": {},
+      "evidence": "D",
+      "pmids": [],
+      "note": "结构性问题，无直接内分泌机制。",
+      "fit": "external",
+      "fitWhy": "足弓结构"
+    },
+    {
+      "slug": "dsh-floaters",
+      "name": "飞蚊症",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "糖尿病视网膜病变可伴飞蚊；非糖尿病者多为玻璃体老化。",
+      "fit": "external",
+      "fitWhy": "玻璃体老化"
+    },
+    {
+      "slug": "dsh-frozen-shoulder",
+      "name": "肩周炎",
+      "axis": [
+        "HPT",
+        "胰岛"
+      ],
+      "hormones": {
+        "t4": -12,
+        "insulin": 6
+      },
+      "evidence": "B",
+      "pmids": [
+        "41156183",
+        "30811157"
+      ],
+      "note": "与甲状腺病、糖尿病强关联；2025 综述把它视为系统性免疫代谢病。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-gastritis",
+      "name": "胃炎",
+      "axis": [
+        "胃肠",
+        "HPA"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "40411354"
+      ],
+      "note": "胃泌素在 H. pylori 相关胃炎/癌变中居中心；应激经 HPA 影响黏膜。",
+      "fit": "external",
+      "fitWhy": "H. pylori 主导"
+    },
+    {
+      "slug": "dsh-gerd",
+      "name": "胃食管反流",
+      "axis": [
+        "HPG",
+        "胃肠"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "8257464",
+        "29199166"
+      ],
+      "note": "孕激素/雌激素松弛下食管括约肌（妊娠期反流）；肥胖与药物亦是风险。",
+      "fit": "external",
+      "fitWhy": "饮食/肥胖/括约肌"
+    },
+    {
+      "slug": "dsh-gout",
+      "name": "痛风",
+      "axis": [
+        "胰岛",
+        "HPA"
+      ],
+      "hormones": {
+        "insulin": 15,
+        "cortisol": 5
+      },
+      "evidence": "A",
+      "pmids": [
+        "39191722",
+        "35646298"
+      ],
+      "note": "胰岛素抵抗降低肾尿酸排泄；急性期 ACTH/皮质醇轴参与抗炎。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-hiccup",
+      "name": "打嗝",
+      "axis": [
+        "胃肠"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "胃扩张、电解质紊乱、迷走/膈神经受刺激；无特异激素。",
+      "fit": "external",
+      "fitWhy": "膈肌刺激"
+    },
+    {
+      "slug": "dsh-hyperthyroid",
+      "name": "甲亢",
+      "axis": [
+        "HPT"
+      ],
+      "hormones": {
+        "t4": 20,
+        "cortisol": 6
+      },
+      "evidence": "A",
+      "pmids": [
+        "34504473"
+      ],
+      "note": "甲状腺激素升高；常伴入睡困难、心悸、体重下降。",
+      "fit": "core",
+      "fitWhy": "甲状腺本身"
+    },
+    {
+      "slug": "dsh-ibs",
+      "name": "肠易激综合征",
+      "axis": [
+        "HPA",
+        "胃肠"
+      ],
+      "hormones": {
+        "cortisol": 10
+      },
+      "evidence": "B",
+      "pmids": [
+        "33493503"
+      ],
+      "note": "脑-肠轴：CRH/HPA 与 5-HT、菌群代谢物共同影响 motility 与内脏敏感。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-insomnia",
+      "name": "失眠",
+      "axis": [
+        "HPA",
+        "松果体"
+      ],
+      "hormones": {
+        "cortisol": 12,
+        "melatonin": -15
+      },
+      "evidence": "A",
+      "pmids": [
+        "35091194"
+      ],
+      "note": "慢性失眠者 HPA 轴活性升高（皮质醇↑）；褪黑素节律延迟/幅度下降。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-kidney-stone",
+      "name": "肾结石",
+      "axis": [
+        "骨钙"
+      ],
+      "hormones": {
+        "pth": 8
+      },
+      "evidence": "A",
+      "pmids": [
+        "25911000",
+        "36382756"
+      ],
+      "note": "原发性甲旁亢→高钙尿→结石；正钙血症型甲旁亢同样增加结石风险。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-lumbar-disc",
+      "name": "腰椎间盘突出",
+      "axis": [
+        "骨钙"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "38225869"
+      ],
+      "note": "维 D 与椎间盘退变有动物/基因层面证据，临床因果未定。",
+      "fit": "external",
+      "fitWhy": "姿势/退变"
+    },
+    {
+      "slug": "dsh-migraine",
+      "name": "偏头痛",
+      "axis": [
+        "HPG",
+        "松果体",
+        "HPA"
+      ],
+      "hormones": {
+        "melatonin": -10
+      },
+      "evidence": "A",
+      "pmids": [
+        "40265504",
+        "35456034",
+        "30653130"
+      ],
+      "note": "雌激素波动（月经性偏头痛）；褪黑素用于预防；HPA 参与发作阈值。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-motion-sickness",
+      "name": "晕动症",
+      "axis": [
+        "肾上腺髓质"
+      ],
+      "hormones": {},
+      "evidence": "D",
+      "pmids": [
+        "10097881"
+      ],
+      "note": "前庭-自主神经反射；无特异内分泌轴，文献仅作机制背景。",
+      "fit": "external",
+      "fitWhy": "前庭运动刺激"
+    },
+    {
+      "slug": "dsh-nail-fungus",
+      "name": "灰指甲",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "33891512"
+      ],
+      "note": "糖尿病与甲癣共病率升高。",
+      "fit": "external",
+      "fitWhy": "真菌感染"
+    },
+    {
+      "slug": "dsh-orthostatic",
+      "name": "体位性低血压",
+      "axis": [
+        "HPA",
+        "肾上腺髓质",
+        "HPT"
+      ],
+      "hormones": {
+        "cortisol": -8,
+        "epinephrine": -10
+      },
+      "evidence": "B",
+      "pmids": [
+        "6720230",
+        "30190008"
+      ],
+      "note": "肾上腺皮质功能不全（醛固酮/皮质醇不足）、糖尿病自主神经、甲减均可致。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-paronychia",
+      "name": "甲沟炎",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "糖尿病易继发感染；无特异激素。",
+      "fit": "external",
+      "fitWhy": "细菌/嵌甲"
+    },
+    {
+      "slug": "dsh-pharyngitis",
+      "name": "咽炎",
+      "axis": [
+        "免疫"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "以感染/反流/过敏为主，内分泌仅为易感背景。",
+      "fit": "external",
+      "fitWhy": "感染"
+    },
+    {
+      "slug": "dsh-plantar-fasciitis",
+      "name": "足底筋膜炎",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "31279734"
+      ],
+      "note": "糖尿病队列中足底筋膜炎风险升高（1 型与 2 型均见）。",
+      "fit": "external",
+      "fitWhy": "负重/鞋"
+    },
+    {
+      "slug": "dsh-rhinitis",
+      "name": "鼻炎",
+      "axis": [
+        "免疫"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "过敏/血管运动性为主；性激素与甲状腺关联弱。",
+      "fit": "external",
+      "fitWhy": "过敏原/感染"
+    },
+    {
+      "slug": "dsh-sinusitis",
+      "name": "鼻窦炎",
+      "axis": [
+        "胰岛",
+        "免疫"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [],
+      "note": "糖尿病（尤其控制差）与真菌性鼻窦炎相关。",
+      "fit": "external",
+      "fitWhy": "感染"
+    },
+    {
+      "slug": "dsh-sleep-apnea",
+      "name": "睡眠呼吸暂停",
+      "axis": [
+        "HPG",
+        "HPA",
+        "胰岛"
+      ],
+      "hormones": {
+        "testosterone": -12,
+        "cortisol": 10,
+        "insulin": 10
+      },
+      "evidence": "A",
+      "pmids": [
+        "36152143"
+      ],
+      "note": "OSA 与睾酮下降、皮质醇升高、胰岛素抵抗互为因果。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-stomatitis",
+      "name": "口腔炎（复发性口疮）",
+      "axis": [
+        "免疫",
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "33103958"
+      ],
+      "note": "B12/铁/叶酸缺乏是常见可纠正因素；糖尿病易并发。",
+      "fit": "external",
+      "fitWhy": "局部/免疫/营养"
+    },
+    {
+      "slug": "dsh-tennis-elbow",
+      "name": "网球肘",
+      "axis": [
+        "胰岛"
+      ],
+      "hormones": {},
+      "evidence": "D",
+      "pmids": [],
+      "note": "肌腱劳损为主；糖尿病仅为弱易感背景。",
+      "fit": "external",
+      "fitWhy": "重复劳损"
+    },
+    {
+      "slug": "dsh-tinnitus",
+      "name": "耳鸣",
+      "axis": [
+        "HPT",
+        "胰岛"
+      ],
+      "hormones": {
+        "t4": -8
+      },
+      "evidence": "B",
+      "pmids": [
+        "35233053"
+      ],
+      "note": "队列研究显示甲减及共病与耳鸣风险升高相关。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-toothache",
+      "name": "牙痛",
+      "axis": [
+        "胰岛",
+        "骨钙"
+      ],
+      "hormones": {},
+      "evidence": "B",
+      "pmids": [
+        "32385881",
+        "38541146"
+      ],
+      "note": "糖尿病牙周炎风险升高；维 D 不足与牙周炎/CKD 相关。",
+      "fit": "external",
+      "fitWhy": "龋齿/牙髓"
+    },
+    {
+      "slug": "dsh-urticaria",
+      "name": "荨麻疹",
+      "axis": [
+        "HPT",
+        "HPA"
+      ],
+      "hormones": {
+        "cortisol": 8
+      },
+      "evidence": "A",
+      "pmids": [
+        "28407273",
+        "40075855"
+      ],
+      "note": "慢性自发性荨麻疹与自身免疫甲状腺病/抗甲状腺抗体共病（系统综述）。",
+      "fit": "secondary",
+      "fitWhy": "内分泌是已证实但非唯一因素"
+    },
+    {
+      "slug": "dsh-vocal-nodule",
+      "name": "声带结节",
+      "axis": [
+        "HPT",
+        "胃肠"
+      ],
+      "hormones": {},
+      "evidence": "C",
+      "pmids": [
+        "35488756"
+      ],
+      "note": "甲减可致声嘶/声带黏液水肿；反流是常见共因。",
+      "fit": "external",
+      "fitWhy": "用声过度"
+    }
+  ],
+  "references": {
+    "6720230": {
+      "title": "Orthostatic hypotension associated with hypothyroidism",
+      "journal": "Acta Clinica Belgica",
+      "year": "1984"
+    },
+    "8257464": {
+      "title": "Gastrointestinal motility disorders during pregnancy",
+      "journal": "Annals of Internal Medicine",
+      "year": "1993"
+    },
+    "10097881": {
+      "title": "Vestibular autonomic regulation (including motion sickness and the mechanism of vomiting)",
+      "journal": "Current Opinion in Neurology",
+      "year": "1999"
+    },
+    "10518398": {
+      "title": "Anemia in hypothyroidism",
+      "journal": "Medicinski pregled",
+      "year": "1999"
+    },
+    "16978405": {
+      "title": "Plummer-Vinson syndrome",
+      "journal": "Orphanet Journal of Rare Diseases",
+      "year": "2006"
+    },
+    "20351569": {
+      "title": "The thyroid and the gut",
+      "journal": "Journal of Clinical Gastroenterology",
+      "year": "2010"
+    },
+    "24689906": {
+      "title": "Sex hormones and the dry eye",
+      "journal": "Clinical & Experimental Optometry",
+      "year": "2014"
+    },
+    "25911000": {
+      "title": "Primary hyperparathyroidism and nephrolithiasis",
+      "journal": "Annales d'Endocrinologie",
+      "year": "2015"
+    },
+    "28407273": {
+      "title": "Comorbidity of chronic spontaneous urticaria and autoimmune thyroid diseases: A systematic review",
+      "journal": "Allergy",
+      "year": "2017"
+    },
+    "29199166": {
+      "title": "Which drugs are risk factors for the development of gastroesophageal reflux disease?",
+      "journal": "Turkish Journal of Gastroenterology",
+      "year": "2017"
+    },
+    "30190008": {
+      "title": "Orthostatic Hypotension: JACC State-of-the-Art Review",
+      "journal": "Journal of the American College of Cardiology",
+      "year": "2018"
+    },
+    "30653130": {
+      "title": "Therapeutic role of melatonin in migraine prophylaxis: A systematic review",
+      "journal": "Medicine",
+      "year": "2019"
+    },
+    "30811157": {
+      "title": "Adhesive Capsulitis: Diagnosis and Management",
+      "journal": "American Family Physician",
+      "year": "2019"
+    },
+    "31232721": {
+      "title": "Vaginal Estrogen for the Prevention of Recurrent Urinary Tract Infection in Postmenopausal Women: A Randomized Clinical Trial",
+      "journal": "Female Pelvic Medicine & Reconstructive Surgery",
+      "year": "2021"
+    },
+    "31279734": {
+      "title": "Plantar fasciitis in patients with type 1 and type 2 diabetes: A contemporary cohort study",
+      "journal": "Journal of Diabetes and its Complications",
+      "year": "2019"
+    },
+    "32276734": {
+      "title": "Stress-induced Interaction of Skin Immune Cells, Hormones, and Neurotransmitters",
+      "journal": "Clinical Therapeutics",
+      "year": "2020"
+    },
+    "32385881": {
+      "title": "Diabetes as a potential risk for periodontitis: association studies",
+      "journal": "Periodontology 2000",
+      "year": "2020"
+    },
+    "33103958": {
+      "title": "Role of vitamin B12 in treating recurrent aphthous stomatitis: A review",
+      "journal": "International Journal for Vitamin and Nutrition Research",
+      "year": "2022"
+    },
+    "33493503": {
+      "title": "The Microbiota-Gut-Brain Axis: From Motility to Mood",
+      "journal": "Gastroenterology",
+      "year": "2021"
+    },
+    "33891512": {
+      "title": "Onychomycosis and Tinea Pedis in the Feet of Patients With Diabetes",
+      "journal": "International Journal of Lower Extremity Wounds",
+      "year": "2023"
+    },
+    "34504473": {
+      "title": "Thyroid Dysfunction and Sleep Disorders",
+      "journal": "Frontiers in Endocrinology",
+      "year": "2021"
+    },
+    "35091194": {
+      "title": "HPA axis activity in patients with chronic insomnia: A systematic review and meta-analysis of case-control studies",
+      "journal": "Sleep Medicine Reviews",
+      "year": "2022"
+    },
+    "35233053": {
+      "title": "Hypothyroidism and related comorbidities on the risks of developing tinnitus",
+      "journal": "Scientific Reports",
+      "year": "2022"
+    },
+    "35414435": {
+      "title": "Haematological actions of androgens",
+      "journal": "Best Practice & Research Clinical Endocrinology & Metabolism",
+      "year": "2022"
+    },
+    "35456034": {
+      "title": "Role of Estrogens in Menstrual Migraine",
+      "journal": "Cells",
+      "year": "2022"
+    },
+    "35488756": {
+      "title": "Optimization of an integrated approach to voice correction for endocrinopathies (analytical review)",
+      "journal": "Problemy Endokrinologii",
+      "year": "2022"
+    },
+    "35646298": {
+      "title": "Natural Adrenocorticotropic Hormone (ACTH) Relieves Acute Inflammation in Gout Patients by Changing the Function of Macrophages",
+      "journal": "Journal of Healthcare Engineering",
+      "year": "2022"
+    },
+    "35878631": {
+      "title": "Vitamin D Supplementation for Benign Paroxysmal Positional Vertigo: A Systematic Review",
+      "journal": "Otology & Neurotology",
+      "year": "2022"
+    },
+    "36114138": {
+      "title": "Analysis of diagnostic tests in patients with dry eye and hypothyroidism: an observational study",
+      "journal": "Archivos de la Sociedad Espanola de Oftalmologia",
+      "year": "2023"
+    },
+    "36152143": {
+      "title": "Sleep, testosterone and cortisol balance, and ageing men",
+      "journal": "Reviews in Endocrine & Metabolic Disorders",
+      "year": "2022"
+    },
+    "36382756": {
+      "title": "Normocalcemic primary hyperparathyroidism",
+      "journal": "Archives of Endocrinology and Metabolism",
+      "year": "2022"
+    },
+    "38225869": {
+      "title": "Vitamin D delays intervertebral disc degeneration and improves bone quality in ovariectomized rats",
+      "journal": "Journal of Orthopaedic Research",
+      "year": "2024"
+    },
+    "38474817": {
+      "title": "Vitamin D Supplementation and Recurrence of Benign Paroxysmal Positional Vertigo",
+      "journal": "Nutrients",
+      "year": "2024"
+    },
+    "38541146": {
+      "title": "Vitamin D Deficiency, Chronic Kidney Disease and Periodontitis",
+      "journal": "Medicina (Kaunas)",
+      "year": "2024"
+    },
+    "38697747": {
+      "title": "Carpal tunnel syndrome",
+      "journal": "Handbook of Clinical Neurology",
+      "year": "2024"
+    },
+    "38734042": {
+      "title": "Serum Vitamin D and Chronic Musculoskeletal Pain: A Cross-Sectional Study of 349,221 Adults in the UK",
+      "journal": "The Journal of Pain",
+      "year": "2024"
+    },
+    "39191722": {
+      "title": "Hyperuricemia and its related diseases: mechanisms and advances in therapy",
+      "journal": "Signal Transduction and Targeted Therapy",
+      "year": "2024"
+    },
+    "40075855": {
+      "title": "Autoimmune Thyroid Diseases in Chronic Spontaneous Urticaria: The Role of Hormones, Anti-Thyroid Antibodies, and Ultrasound",
+      "journal": "Diagnostics (Basel)",
+      "year": "2025"
+    },
+    "40265504": {
+      "title": "Migraine in women: a review",
+      "journal": "Current Opinion in Neurology",
+      "year": "2025"
+    },
+    "40411354": {
+      "title": "The central role of gastrin in Helicobacter pylori gastric carcinogenesis",
+      "journal": "Scandinavian Journal of Gastroenterology",
+      "year": "2025"
+    },
+    "41156183": {
+      "title": "Frozen Shoulder as a Systemic Immunometabolic Disorder: The Roles of Estrogen, Thyroid Dysfunction, Endothelial Health, Lifestyle, and Clinical Implications",
+      "journal": "Journal of Clinical Medicine",
+      "year": "2025"
+    }
+  }
+}

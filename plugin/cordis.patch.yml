@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-fatfish-endocrine
+      name: dsh-fatfish-endocrine
+      config:
+        injectPrompt: false
+        tickSeconds: 30

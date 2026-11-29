@@ -167,6 +167,23 @@ core 与 secondary 两档的 17 个病直接内置在本插件里（不再依赖
 - 校验：`setMood` 拒绝 `intensity>0` 但缺 `label` 的请求；强度 0 或 id=calm 自动归零。
 - 边界：心情层不参与疾病、周期、规则的判定；提示词里固定写「判定不读取本段」。
 
+## 2.13 稀有精神状态（v0.8.0）
+
+`MENTAL_STATES` 除三档常见状态（抑郁样 / 焦虑样 / 精神病样）外，另有四档**稀有**状态，由 `dsh-fatfish-psych` 触发，本插件只负责折算激素与语气：
+
+| state | label | 激素偏移 | 典型持续 |
+|---|---|---|---|
+| `manic` | 躁狂样（示意） | dopamine +10、epinephrine +6、cortisol −4 | 5 天 |
+| `trauma` | 创伤后样（示意） | crh +6、cortisol −6、epinephrine +5 | 7 天 |
+| `ocd` | 强迫样（示意） | cortisol +4、crh +3 | 7 天 |
+| `dissociative` | 解离样（示意） | dopamine −4、cortisol +2 | 3 天 |
+
+四档均为 C 级机制推断，没有 meta 分析支撑，对外一律写「示意」。
+
+**稀有保护**：`setMental()` 收到稀有档时置 `mental.rare = true`；此后其它插件推普通档（`depressive`/`anxiety`/`psychosis`）不会覆盖它——只同步 `load/protect/sensitization`，返回 `{ok:true, kept:'rare'}`。要结束只能显式推 `state:'none'`，或推另一档稀有状态。这防止「心情层的日常状态把一次稀有事件顶掉」。
+
+`mentalInfo()` 与 `state()` 都带 `rare` 字段；注入段在稀有状态期间仍**不写激素数值**（只有三档定性）。
+
 ## 3. 面板
 
 **右侧栏**：会话标题栏右侧有一个「内分泌」按钮（order 32，紧挨 EditHere 的 30）。点开右侧栏一页：

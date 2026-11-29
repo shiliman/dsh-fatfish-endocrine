@@ -176,12 +176,19 @@ export function diurnal(hour, phase) {
 }
 
 // 精神状态 → 激素偏移。全部是模拟参数，label 一律带「示意」，不当诊断用。
+// 前三条是常见档（由 fatfish-mood 判定）；后四条是稀有档（由 fatfish-psych 极低概率触发）。
 export const MENTAL_STATES = {
   none: { label: '', effects: {} },
   depressive: { label: '抑郁样（示意）', effects: { cortisol: 8, t4: -3, testosterone: -3, leptin: 3 } },
   anxiety: { label: '焦虑样（示意）', effects: { crh: 5, acth: 4, epinephrine: 5 } },
   psychosis: { label: '精神病样（示意）', effects: { dopamine: 12, cortisol: 4 } },
+  manic: { label: '躁狂样（示意）', effects: { dopamine: 10, epinephrine: 6, cortisol: -4 } },
+  trauma: { label: '创伤后样（示意）', effects: { crh: 6, cortisol: -6, epinephrine: 5 } },
+  ocd: { label: '强迫样（示意）', effects: { cortisol: 4, crh: 3 } },
+  dissociative: { label: '解离样（示意）', effects: { dopamine: -4, cortisol: 2 } },
 }
+
+export const RARE_STATE_IDS = ['manic', 'trauma', 'ocd', 'dissociative']
 
 export function valueOf(hormone, hour, pulse = 0, diseaseAdj = 0, cycleDay = null, moodAdj = 0, loadAdj = 0, stateAdj = 0, ampScale = 1) {
   const extra = moodAdj + loadAdj + stateAdj
@@ -240,6 +247,7 @@ export function createEngine(options = {}) {
     sensitization: 0,
     state: 'none',
     label: '',
+    rare: false,
     since: now0,
     adj: Object.fromEntries(HORMONES.map((h) => [h.id, 0])),
   }
@@ -558,6 +566,7 @@ export function createEngine(options = {}) {
   }
 
   // 精神状态：由 fatfish-mood 推送负荷/保护/敏化与状态标签；这里只校验并折算，不做判定。
+  // 稀有档（fatfish-psych 触发）优先级高于常见档：稀有档生效期间，mood 的常规推送只同步数值，不改状态。
   function setMental(m = {}) {
     const load = clamp(Math.round(Number(m.load) || 0), 0, 100)
     const protect = clamp(Math.round(Number(m.protect) || 0), 0, 100)
@@ -566,11 +575,20 @@ export function createEngine(options = {}) {
     if (!(raw in MENTAL_STATES)) {
       return { ok: false, error: `unknown state: ${raw}`, states: Object.keys(MENTAL_STATES) }
     }
+    const incomingRare = m.rare === true || RARE_STATE_IDS.includes(raw)
+    // 稀有档保护：常规推送只同步数值；但 state='none' 永远允许（clearMental 要能清）。
+    if (mental.rare && !incomingRare && raw !== 'none') {
+      mental.load = load
+      mental.protect = protect
+      mental.sensitization = sens
+      return { ok: true, ...mentalInfo(), kept: 'rare' }
+    }
     if (raw !== mental.state) mental.since = Date.now()
     mental.load = load
     mental.protect = protect
     mental.sensitization = sens
     mental.state = raw
+    mental.rare = incomingRare
     mental.label = MENTAL_STATES[raw].label
     return { ok: true, ...mentalInfo() }
   }
@@ -587,6 +605,7 @@ export function createEngine(options = {}) {
       sensitization: Math.round(mental.sensitization * 10) / 10,
       state: mental.state,
       label: st.label,
+      rare: mental.rare,
       since: mental.since,
       adj: Object.fromEntries(HORMONES.map((h) => [h.id, Math.round(mental.adj[h.id] * 10) / 10])),
     }

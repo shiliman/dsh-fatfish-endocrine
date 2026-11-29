@@ -4,7 +4,7 @@
 
 - 详细说明：[docs/DETAIL.md](docs/DETAIL.md)（周期见 2.6 节，旧插件共存见 2.7 节，强行治疗见 2.8 节）
 - 源码：`index.js`（host）、`client.js`（右侧栏 + 设置页）、`diseases.js`（17 个内置疾病，由 `collect-diseases.mjs` 生成）
-- 自检：`test/selfcheck.mjs`（99 项断言，离线，不装、不启动宿主）
+- 自检：`test/selfcheck.mjs`（120 项断言，离线，不装、不启动宿主）
 
 ## 跑自检
 
@@ -13,7 +13,7 @@ cd plugin
 node test/selfcheck.mjs     # 需要 Node ≥ 20
 ```
 
-期望：`SELF-CHECK PASS  pass=116 fail=0`（会另打一行 `INFO 安装状态：…`，装没装都不判红）。
+期望：`SELF-CHECK PASS  pass=120 fail=0`（会另打一行 `INFO 安装状态：…`，装没装都不判红）。
 
 ## 安装
 

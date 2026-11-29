@@ -367,6 +367,20 @@ ok('精神病样状态推高多巴胺', dop > 52, 'dopamine=' + dop)
 m0.clearMental()
 m0.tick(T0 + 12000000 + 5400000 + 3600000)
 ok('clearMental 归零', m0.mentalInfo().load === 0 && m0.mentalInfo().state === 'none')
+
+// 稀有档（fatfish-psych 用）：四档存在、优先级高于常见档、可清除。
+ok('稀有档四档都在且标「示意」', ['manic', 'trauma', 'ocd', 'dissociative'].every(
+  (id) => MENTAL_STATES[id] && MENTAL_STATES[id].label.includes('示意'),
+))
+const m1 = createEngine({ now: T0 })
+m1.setMental({ load: 40, protect: 0, sensitization: 30, state: 'depressive' })
+const rareOut = m1.setMental({ load: 80, protect: 5, sensitization: 85, state: 'manic', rare: true })
+ok('setMental 可设稀有档并标 rare', rareOut.ok && m1.mentalInfo().state === 'manic' && m1.mentalInfo().rare === true)
+const keepOut = m1.setMental({ load: 70, protect: 2, sensitization: 60, state: 'anxiety' })
+ok('稀有档期间常规推送不覆盖状态、只同步数值', keepOut.ok && keepOut.kept === 'rare'
+  && m1.mentalInfo().state === 'manic' && Math.round(m1.mentalInfo().load) === 70)
+m1.clearMental()
+ok('clearMental 解除 rare', m1.mentalInfo().rare === false && m1.mentalInfo().state === 'none')
 console.log('')
 console.log(`SELF-CHECK ${fail === 0 ? 'PASS' : 'FAIL'}  pass=${pass} fail=${fail}`)
 if (failures.length) {

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import {
   DRUGS,
   HORMONES,
+  MENTAL_STATES,
   LEGACY_MAP,
   SCENARIOS,
   apply,
@@ -45,11 +46,11 @@ function readJson(p) {
 }
 
 // 1. 14 个腺体，id 唯一，名称/器官齐全
-ok('HORMONES 共 14 条', HORMONES.length === 14, `got ${HORMONES.length}`)
+ok('HORMONES 共 15 条', HORMONES.length === 15, 'got ' + HORMONES.length)
 ok('HORMONES 每条都有科普 intro（≥20 字）', HORMONES.every((h) => typeof h.intro === 'string' && h.intro.length >= 20), HORMONES.filter((h) => !h.intro || h.intro.length < 20).map((h) => h.id).join(','))
 ok('HORMONES id 唯一', new Set(HORMONES.map((h) => h.id)).size === HORMONES.length)
 ok('HORMONES 字段齐全', HORMONES.every((h) => h.name && h.organ && h.color && Number.isFinite(h.baseline) && Number.isFinite(h.amp) && Number.isFinite(h.phase) && Number.isFinite(h.tau)))
-ok('覆盖 13 个器官', new Set(HORMONES.map((h) => h.organ)).size === 13, [...new Set(HORMONES.map((h) => h.organ))].join(','))
+ok('覆盖 14 个器官', new Set(HORMONES.map((h) => h.organ)).size === 14, [...new Set(HORMONES.map((h) => h.organ))].join(','))
 
 // 2. 昼夜节律值域
 const engine = createEngine({ now: Date.parse('2026-11-28T04:00:00+08:00') })
@@ -105,6 +106,11 @@ ok('预览含激素名', /皮质醇|褪黑素|胰岛素/.test(text))
 ok('预览含安全闸句', text.includes('拒绝、权限、不可逆动作的判定不读取本段'))
 ok('预览声明只改风格', text.includes('仅影响语气与风格'))
 ok('预览含建议', text.includes('建议：'))
+const hiItem = [{ id: 'cortisol', name: '皮质醇', organ: '肾上腺皮质', value: 90 }]
+const redactText = renderStateText(hiItem)
+ok('注入默认不写激素数值', !/皮质醇\s*\d+/.test(redactText) && redactText.includes('偏高'))
+const rawText = renderStateText(hiItem, [], null, null, null, null, false)
+ok('redact=false 时保留数值', /皮质醇\s*90/.test(rawText))
 
 // 6.5 内置疾病（core+secondary 17 条）
 const EXTERNAL_SLUGS = ['dsh-chilblain', 'dsh-flat-foot', 'dsh-motion-sickness', 'dsh-tennis-elbow', 'dsh-athlete-foot', 'dsh-nail-fungus', 'dsh-paronychia', 'dsh-rhinitis', 'dsh-pharyngitis', 'dsh-sinusitis', 'dsh-stomatitis', 'dsh-angular-cheilitis', 'dsh-toothache', 'dsh-gastritis', 'dsh-gerd', 'dsh-hiccup', 'dsh-floaters', 'dsh-plantar-fasciitis', 'dsh-de-quervain', 'dsh-vocal-nodule', 'dsh-cervical', 'dsh-lumbar-disc', 'dsh-bppv']
@@ -142,7 +148,7 @@ const e6 = createEngine({ now: T0 })
 const ci0 = e6.cycleInfo(T0)
 ok('默认第 1 天', ci0.day === 1, `got ${ci0.day}`)
 ok('默认月经期', ci0.phase === 'menstrual', ci0.phase)
-ok('14 条激素含雌二醇/孕酮', HORMONES.some((h) => h.id === 'estradiol') && HORMONES.some((h) => h.id === 'progesterone'))
+ok('15 条激素含雌二醇/孕酮/多巴胺', HORMONES.some((h) => h.id === 'estradiol') && HORMONES.some((h) => h.id === 'progesterone') && HORMONES.some((h) => h.id === 'dopamine'))
 const e2v = e6.snapshot(T0).find((x) => x.id === 'estradiol').value
 ok('经期雌二醇低', e2v < 35, String(e2v))
 e6.setCycleDay(14, T0)
@@ -191,6 +197,11 @@ const ctx = {
 apply(ctx, { injectPrompt: false, tickSeconds: 30 })
 ok('apply 注册 1 条路由', seen.routes.length === 1, `got ${seen.routes.length}`)
 ok('路由 path 正确', seen.routes[0] && seen.routes[0].path === '/fatfish-endocrine')
+const toolDef = seen.tools.find((t) => t.name === 'fatfish_endocrine')
+ok('工具挂上了', Boolean(toolDef))
+const statusOut = toolDef ? await toolDef.execute({ action: 'status' }) : null
+ok('工具 status 脱敏：不给数值', Boolean(statusOut) && statusOut.items.every((x) => x.value === undefined && typeof x.level === 'string'), statusOut ? JSON.stringify(statusOut.items[0]) : 'no tool')
+ok('工具 status 标了 masked', Boolean(statusOut) && statusOut.masked === true)
 ok('apply 注册 fatfish_endocrine 工具', seen.tools.some((t) => t.name === 'fatfish_endocrine'))
 ok('默认关时不注册提示词段', seen.sections === 0, `got ${seen.sections}`)
 
@@ -300,6 +311,62 @@ ok('DISEASES 每条都有科普 intro（≥20 字）', DISEASES.every((d) => typ
 ok('疾病 intro 不进注入文本', insomniaIntro.length >= 20 && !disText.includes(insomniaIntro.slice(0, 12)))
 ok('client.js 疾病点击展开已接上', clientSrc.includes('ffe-disease-intro') && clientSrc.includes('setOpenZ'))
 
+// 18. 心情层：setMood 推激素、clearMood 回落、注入文本带心情行
+const m0 = createEngine({ now: T0 })
+ok('引擎带心情接口', typeof m0.setMood === 'function' && typeof m0.clearMood === 'function' && typeof m0.moodInfo === 'function')
+ok('默认心情是平静', m0.moodInfo().id === 'calm')
+m0.tick(T0 + 600000)
+const baseCort = m0.snapshot(T0 + 600000).find((x) => x.id === 'cortisol').value
+m0.setMood({ id: 'anxious', label: '焦虑', intensity: 100, valence: -0.5, arousal: 0.7, effects: [{ hormone: 'cortisol', delta: 10, tauSec: 300, grade: 'A', refs: ['12377295'], why: '' }] })
+m0.tick(T0 + 1200000)
+const anxCort = m0.snapshot(T0 + 1200000).find((x) => x.id === 'cortisol').value
+ok('心情推高皮质醇', anxCort > baseCort + 5, `${baseCort.toFixed(1)} -> ${anxCort.toFixed(1)}`)
+ok('moodInfo 记录强度', m0.moodInfo().intensity === 100)
+const moodText = renderStateText(m0.snapshot(T0 + 1200000), m0.diseases(T0 + 1200000), m0.cycleInfo(T0 + 1200000), null, m0.moodInfo())
+ok('注入文本带心情行', moodText.includes('心情：焦虑'))
+ok('注入文本心情段有边界句', moodText.includes('判定不读取本段'))
+m0.clearMood()
+m0.tick(T0 + 3600000)
+ok('回到平静后心情偏移收敛', Math.abs(m0.moodInfo().adj.cortisol || 0) < 5, JSON.stringify(m0.moodInfo().adj))
+ok('setMood 拒绝缺 label 的心情', m0.setMood({ id: 'anxious', intensity: 50 }).ok === false)
+ok('setMood 空对象回到平静', m0.setMood({}).ok === true && m0.moodInfo().id === 'calm')
+ok('服务对外暴露 setMood/clearMood', Boolean(m0.setMood && m0.clearMood))
+
+
+// ---- 精神状态层（v0.7.0）----
+ok('服务对外暴露 setMental/clearMental', Boolean(m0.setMental && m0.clearMental))
+ok('默认精神状态是 none', m0.mentalInfo().state === 'none' && m0.mentalInfo().load === 0)
+ok('三种状态都标示意', ['depressive', 'anxiety', 'psychosis'].every((k) => MENTAL_STATES[k] && MENTAL_STATES[k].label.includes('示意')))
+{
+  const cort = HORMONES.find((h) => h.id === 'cortisol')
+  const ampOf = (arr) => Math.max(...arr) - Math.min(...arr)
+  const flatBand = ampOf(m0.curveOf(cort, T0 + 12000000))
+  m0.setMental({ load: 100, state: 'none' })
+  const flatAfter = ampOf(m0.curveOf(cort, T0 + 12000000))
+  m0.clearMental()
+  ok('负荷压平皮质醇昼夜振幅', flatAfter < flatBand - 2, 'amp ' + flatBand.toFixed(1) + ' -> ' + flatAfter.toFixed(1))
+}
+const mBase = m0.snapshot(T0 + 12000000).find((x) => x.id === 'cortisol').value
+m0.setMental({ load: 60, protect: 20, sensitization: 30, state: 'depressive' })
+m0.tick(T0 + 12000000 + 3600000)
+const mDep = m0.snapshot(T0 + 12000000 + 3600000).find((x) => x.id === 'cortisol').value
+ok('抑郁样状态推高皮质醇', mDep > mBase + 3, mBase.toFixed(1) + ' -> ' + mDep.toFixed(1))
+ok('mentalInfo 记录负荷', m0.mentalInfo().load === 60)
+{
+  const s = m0.state(T0 + 12000000 + 3600000)
+  const text = renderStateText(s.items, s.diseases, s.cycle, null, s.mood, s.mental)
+  ok('注入文本带负荷行', text.includes('负荷 60'))
+  ok('注入文本带状态标签', text.includes('抑郁样（示意）'))
+  ok('精神状态段保留边界句', text.includes('判定不读取本段'))
+}
+ok('setMental 拒绝未知状态', m0.setMental({ state: 'bipolar' }).ok === false)
+m0.setMental({ load: 80, sensitization: 70, state: 'psychosis' })
+m0.tick(T0 + 12000000 + 3600000 + 1800000)
+const dop = m0.snapshot(T0 + 12000000 + 5400000).find((x) => x.id === 'dopamine').value
+ok('精神病样状态推高多巴胺', dop > 52, 'dopamine=' + dop)
+m0.clearMental()
+m0.tick(T0 + 12000000 + 5400000 + 3600000)
+ok('clearMental 归零', m0.mentalInfo().load === 0 && m0.mentalInfo().state === 'none')
 console.log('')
 console.log(`SELF-CHECK ${fail === 0 ? 'PASS' : 'FAIL'}  pass=${pass} fail=${fail}`)
 if (failures.length) {

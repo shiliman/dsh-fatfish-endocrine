@@ -154,6 +154,19 @@ core 与 secondary 两档的 17 个病直接内置在本插件里（不再依赖
 - 前端：`client.js` 的 `openH` / `openD` / `openZ` 状态，展开块样式 `.ffe-intro` / `.ffe-drug-intro` / `.ffe-disease-intro`（11px、暗灰 `#66717f`）；药物「吃」与疾病「发病/痊愈/缓解」按钮都 `stopPropagation`，不会误触展开。
 - 自检：`HORMONES/DRUGS/DISEASES 每条都有科普 intro（≥20 字）`、`科普与疾病 intro 不进注入文本`、`client.js 三处点击展开已接上`。
 
+## 2.10 心情层（v0.6.0，与 dsh-fatfish-mood 配合）
+
+心情不由本插件产生，由 `dsh-fatfish-mood` 推送。本插件只负责「接住并平滑」：
+
+- 对外服务：`ctx.provide('fatfishEndocrine', api)`，暴露 `getView / getState / setMood / clearMood / moodInfo / hormoneIds / version`。没有 `provide` 时退 `ctx.set`，都失败就静默降级（mood 那边会显示未连上）。
+- 状态：`mood = {id, label, intensity, valence, arousal, effects[], adj{}, since}`；`adj` 是当前实际生效的偏移。
+- 平滑：tick 里对每条 effect 走一阶惯性，`τ = tauSec`，`adj` 上限 ±15（与参数表一致）。
+- 合成：激素值 = 基础 + 昼夜 + 脉冲 + 疾病 + 周期 + **心情**，仍 clamp 0–100。
+- 注入文本：多一行 `心情：焦虑 70（cortisol +7 / epinephrine +6）` + 语气建议（`MOOD_HINTS`），空列表与非空列表两条 return 都带。
+- 路由与工具：`POST /fatfish-endocrine {action:'mood'|'moodClear'}`、`fatfish_endocrine {action:'mood'|'moodClear'}`。
+- 校验：`setMood` 拒绝 `intensity>0` 但缺 `label` 的请求；强度 0 或 id=calm 自动归零。
+- 边界：心情层不参与疾病、周期、规则的判定；提示词里固定写「判定不读取本段」。
+
 ## 3. 面板
 
 **右侧栏**：会话标题栏右侧有一个「内分泌」按钮（order 32，紧挨 EditHere 的 30）。点开右侧栏一页：
@@ -247,3 +260,21 @@ SELF-CHECK PASS  pass=89 fail=0
 - 激素只改语气/风格；拒绝、权限、不可逆动作的判定由固定规则与工具闸决定，不读这段。
 - 数值是行为刻度，不是医学指标；不用于任何诊断或用药建议。
 - 面板默认不注入；打开注入需要人明确操作，且随时可关。
+
+## 2.11 多巴胺与精神层（v0.7.0）
+
+- 第 15 条激素 `dopamine`（中脑·纹状体）：baseline 50、amp 8、相位 14、τ 300s。它的角色是「显著性与动机」，不是奖赏本身——文献用法见 `fatfish-mood\EVIDENCE.md`。
+- 精神层 `MENTAL_STATES`：none / depressive / anxiety / psychosis，每条只给一小撮激素偏移（抑郁样 皮质醇+8、T4−3、睾酮−3、瘦素+3；焦虑样 CRH+5、ACTH+4、肾上腺素+5；精神病样 多巴胺+12、皮质醇+4），标签一律带「示意」。
+- 负荷调制：`cortisol` 的昼夜振幅乘 `1 - load/250`（负荷越高越平），基线再 `+load*0.12`（上限 12）——这是「慢性压力压平昼夜节律」的近似，不是病程模型。
+- 接口：`setMental({load, protect, sensitization, state})`，由 `dsh-fatfish-mood` 推送；`clearMental()` 归零；注入文本加 `负荷 x/100（保护 y）· 状态：…` 与一句语气建议。
+- 边界：状态标签是示意，不做诊断；判定规则不读取这段。
+
+## 2.12 注入只给定性（v0.7.1）
+
+`renderStateText(..., redact = true)` 默认**不输出任何激素数值**：偏高/偏低/正常用三档词，疾病严重度也用三档，周期只写第几天。理由是主人的要求——肥鱼不该从数值反推自己的情绪，数值只在面板上给主人看。
+
+- 想临时看原始数值：`fatfish_endocrine(action='status')` 返回的 items 里本来就有（工具返回值不经注入段）。
+- 注入段（`injectPrompt: true` 时注册）永远走 redact 版；面板、预览、工具返回值不受影响。
+- 自检有断言：注入文本不出现 `cortisol 64` 这类「名 + 数字」组合。
+
+工具这一侧同样脱敏：`fatfish_endocrine` 的所有 action 都走 `view(true)`，返回的是 `{ id, name, organ, level }`（level 只有偏高/偏低/正常），疾病返回 `{ slug, name, level, tier }`，周期只给第几天与阶段，`masked: true`。要原始数值走两条给主人的路：面板界面，或 `GET /fatfish-endocrine` 路由。工具里没有 `raw` 开关——留它就是留后门。

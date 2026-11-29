@@ -65,6 +65,9 @@ export const HORMONES = [
     intro: '卵巢卵泡分泌，女性第二性征、子宫内膜增生、骨密度都靠它，随月经周期起伏。偏高→乳胀、情绪波动；偏低→潮热、骨量下降。' },
   { id: 'progesterone', name: '孕酮',   en: 'Progesterone', organ: '卵巢',       unit: '', baseline: 35, amp: 0,  phase: 22, tau: 600, color: '#c58cff', cyclic: true,
     intro: '卵巢黄体分泌，排卵后升高，维持子宫内膜、平稳情绪、略升体温。偏高→嗜睡、便秘；偏低→经前烦躁、黄体不足。' },
+  // 多巴胺不是内分泌腺激素，但它决定「显著性/动机」，精神分裂样状态绕不开它，所以单列一条。
+  { id: 'dopamine',     name: '多巴胺', en: 'Dopamine',     organ: '中脑·纹状体', unit: '', baseline: 50, amp: 8,  phase: 14, tau: 300, color: '#b48cff',
+    intro: '中脑 VTA 与黑质投射到纹状体与前额叶，管动机、奖赏与「什么值得注意」。过高→显著性放大、联想跳跃（精神病样状态的核心机制之一）；过低→动力缺失、快感缺失。' },
 ]
 
 // 月经周期：28 天，四段。E2/P4 由下面的关键点曲线给出，其余激素受周期轻微调制。
@@ -157,6 +160,12 @@ export function clamp(v, lo, hi) {
   return Math.min(hi, Math.max(lo, v))
 }
 
+// 给模型看的档位：只回答偏高/偏低/正常，不回答具体数值。
+export function levelOf(v) {
+  const n = Number(v) || 0
+  return n >= 65 ? '偏高' : n <= 35 ? '偏低' : '正常'
+}
+
 export function hourOf(now = Date.now()) {
   const d = new Date(now)
   return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600
@@ -166,12 +175,22 @@ export function diurnal(hour, phase) {
   return Math.cos((2 * Math.PI * (hour - phase)) / 24)
 }
 
-export function valueOf(hormone, hour, pulse = 0, diseaseAdj = 0, cycleDay = null) {
+// 精神状态 → 激素偏移。全部是模拟参数，label 一律带「示意」，不当诊断用。
+export const MENTAL_STATES = {
+  none: { label: '', effects: {} },
+  depressive: { label: '抑郁样（示意）', effects: { cortisol: 8, t4: -3, testosterone: -3, leptin: 3 } },
+  anxiety: { label: '焦虑样（示意）', effects: { crh: 5, acth: 4, epinephrine: 5 } },
+  psychosis: { label: '精神病样（示意）', effects: { dopamine: 12, cortisol: 4 } },
+}
+
+export function valueOf(hormone, hour, pulse = 0, diseaseAdj = 0, cycleDay = null, moodAdj = 0, loadAdj = 0, stateAdj = 0, ampScale = 1) {
+  const extra = moodAdj + loadAdj + stateAdj
   if (hormone && hormone.cyclic && Number.isFinite(cycleDay)) {
     const cv = cycleValue(hormone.id, cycleDay)
-    if (cv != null) return clamp(cv + pulse * 0.3 + diseaseAdj, 0, 100)
+    if (cv != null) return clamp(cv + pulse * 0.3 + diseaseAdj + extra, 0, 100)
   }
-  return clamp(hormone.baseline + hormone.amp * diurnal(hour, hormone.phase) + pulse + diseaseAdj, 0, 100)
+  const amp = hormone.amp * clamp(ampScale, 0.4, 1.4)
+  return clamp(hormone.baseline + amp * diurnal(hour, hormone.phase) + pulse + diseaseAdj + extra, 0, 100)
 }
 
 export function diseaseTier(severity) {
@@ -199,6 +218,29 @@ export function createEngine(options = {}) {
     length: clamp(Math.round(Number(options.cycleLength) || 28), 21, 45),
     day: 1,
     startedAt: now0,
+    adj: Object.fromEntries(HORMONES.map((h) => [h.id, 0])),
+  }
+
+  const mood = {
+    id: 'calm',
+    label: '平静',
+    intensity: 0,
+    valence: 0.6,
+    arousal: 0.2,
+    effects: [], // [{hormone, delta, tauSec}]，由 fatfish-mood 插件通过 service 传入
+    adj: Object.fromEntries(HORMONES.map((h) => [h.id, 0])),
+    since: now0,
+  }
+
+  // 精神状态层：由 fatfish-mood 插件推送 load（累积负荷）/ protect（保护）/ sensitization（敏化）/ state（状态）。
+  // 这里只把它折算成激素偏移，不做判定、不做诊断。
+  const mental = {
+    load: 0,
+    protect: 0,
+    sensitization: 0,
+    state: 'none',
+    label: '',
+    since: now0,
     adj: Object.fromEntries(HORMONES.map((h) => [h.id, 0])),
   }
 
@@ -271,6 +313,36 @@ export function createEngine(options = {}) {
       const t = clamp(target[h.id], -20, 20)
       diseaseAdj[h.id] += (t - diseaseAdj[h.id]) * k
     }
+    // 心情层：每个效应对目标激素做一阶低通（各自 tau），满强度按 intensity/100 缩放，夹 ±15。
+    const moodTarget = Object.fromEntries(HORMONES.map((h) => [h.id, 0]))
+    const moodTau = Object.fromEntries(HORMONES.map((h) => [h.id, 600]))
+    for (const e of mood.effects) {
+      if (!(e.hormone in moodTarget)) continue
+      moodTarget[e.hormone] += Number(e.delta) || 0
+      moodTau[e.hormone] = Math.min(moodTau[e.hormone], clamp(Number(e.tauSec) || 600, 30, 1800))
+    }
+    const moodScale = clamp(Number(mood.intensity) || 0, 0, 100) / 100
+    for (const h of HORMONES) {
+      const t = clamp(moodTarget[h.id] * moodScale, -15, 15)
+      const mk = 1 - Math.exp(-dt / moodTau[h.id])
+      mood.adj[h.id] += (t - mood.adj[h.id]) * mk
+    }
+    // 精神状态层：状态 → 激素偏移，τ=1800s 平滑；负荷本身直接压皮质醇（见 snapshot/curveOf）。
+    const st = MENTAL_STATES[mental.state] || MENTAL_STATES.none
+    const sk = 1 - Math.exp(-dt / 1800)
+    for (const h of HORMONES) {
+      const t = clamp(Number(st.effects[h.id] || 0), -20, 20)
+      mental.adj[h.id] += (t - mental.adj[h.id]) * sk
+    }
+  }
+
+  // 负荷只压皮质醇：抬基线、压昼夜振幅（对应抑郁的昼夜斜率变平）。
+  function loadAdjOf(h) {
+    return h.id === 'cortisol' ? clamp(mental.load * 0.12, 0, 12) : 0
+  }
+
+  function ampScaleOf(h) {
+    return h.id === 'cortisol' ? 1 - clamp(mental.load, 0, 100) / 250 : 1
   }
 
   function snapshot(now = Date.now()) {
@@ -288,7 +360,7 @@ export function createEngine(options = {}) {
       phase: h.phase,
       pulse: Math.round(pulse[h.id] * 10) / 10,
       diseaseAdj: Math.round(diseaseAdj[h.id] * 10) / 10,
-      value: Math.round(valueOf(h, hour, pulse[h.id], diseaseAdj[h.id] + cycle.adj[h.id], cycle.day) * 10) / 10,
+      value: Math.round(valueOf(h, hour, pulse[h.id], diseaseAdj[h.id] + cycle.adj[h.id], cycle.day, mood.adj[h.id], loadAdjOf(h), mental.adj[h.id], ampScaleOf(h)) * 10) / 10,
       curve: curveOf(h, now),
     }))
   }
@@ -300,7 +372,7 @@ export function createEngine(options = {}) {
     for (let i = 0; i < 24; i += 1) {
       const hh = (hour + i) % 24
       const p = pulse[h.id] * Math.exp(-(i * 3600) / h.tau)
-      out.push(Math.round(valueOf(h, hh, p, diseaseAdj[h.id] + cycle.adj[h.id], day) * 10) / 10)
+      out.push(Math.round(valueOf(h, hh, p, diseaseAdj[h.id] + cycle.adj[h.id], day, mood.adj[h.id], loadAdjOf(h), mental.adj[h.id], ampScaleOf(h)) * 10) / 10)
     }
     return out
   }
@@ -441,11 +513,90 @@ export function createEngine(options = {}) {
     return setCycleDay(1, now)
   }
 
-  function state(now = Date.now()) {
-    return { hour: Math.round(hourOf(now) * 100) / 100, items: snapshot(now), diseases: diseases(now), cycle: cycleInfo(now) }
+  // 心情：由 fatfish-mood 插件把「情绪 → 一组激素偏移」传进来；这里只做状态层，不碰规则层。
+  function setMood(m = {}) {
+    const rawId = String(m.id || '').trim()
+    const rawLabel = String(m.label || '').trim()
+    const intensity = clamp(Math.round(Number(m.intensity) || 0), 0, 100)
+    if (rawId && rawId !== 'calm' && intensity > 0 && !rawLabel) {
+      return { ok: false, error: `missing label for mood: ${rawId}`, moods: [] }
+    }
+    const id = rawId || 'calm'
+    const effects = Array.isArray(m.effects)
+      ? m.effects
+        .filter((e) => e && HORMONES.some((h) => h.id === e.hormone))
+        .map((e) => ({
+          hormone: e.hormone,
+          delta: clamp(Number(e.delta) || 0, -15, 15),
+          tauSec: clamp(Number(e.tauSec) || 600, 30, 1800),
+        }))
+      : []
+    mood.id = intensity > 0 && id !== 'calm' ? id : 'calm'
+    mood.label = intensity > 0 && id !== 'calm' ? String(m.label || id) : '平静'
+    mood.intensity = mood.id === 'calm' ? 0 : intensity
+    mood.effects = mood.id === 'calm' ? [] : effects
+    mood.valence = Number.isFinite(Number(m.valence)) ? Number(m.valence) : 0
+    mood.arousal = Number.isFinite(Number(m.arousal)) ? Number(m.arousal) : 0
+    mood.since = Date.now()
+    return { ok: true, ...moodInfo() }
   }
 
-  return { tick, snapshot, curveOf, push, inject, takeDrug, reset, applyScenario, diseases, triggerDisease, reliefDisease, cureDisease, state, pulse, disease, diseaseAdj, cycle, cycleInfo, setCycleDay, advanceCycle, resetCycle }
+  function clearMood() {
+    return setMood({ id: 'calm', intensity: 0 })
+  }
+
+  function moodInfo() {
+    return {
+      id: mood.id,
+      label: mood.label,
+      intensity: mood.intensity,
+      valence: mood.valence,
+      arousal: mood.arousal,
+      effects: mood.effects,
+      adj: Object.fromEntries(HORMONES.map((h) => [h.id, Math.round(mood.adj[h.id] * 10) / 10])),
+    }
+  }
+
+  // 精神状态：由 fatfish-mood 推送负荷/保护/敏化与状态标签；这里只校验并折算，不做判定。
+  function setMental(m = {}) {
+    const load = clamp(Math.round(Number(m.load) || 0), 0, 100)
+    const protect = clamp(Math.round(Number(m.protect) || 0), 0, 100)
+    const sens = clamp(Math.round(Number(m.sensitization) || 0), 0, 100)
+    const raw = String(m.state || 'none').trim()
+    if (!(raw in MENTAL_STATES)) {
+      return { ok: false, error: `unknown state: ${raw}`, states: Object.keys(MENTAL_STATES) }
+    }
+    if (raw !== mental.state) mental.since = Date.now()
+    mental.load = load
+    mental.protect = protect
+    mental.sensitization = sens
+    mental.state = raw
+    mental.label = MENTAL_STATES[raw].label
+    return { ok: true, ...mentalInfo() }
+  }
+
+  function clearMental() {
+    return setMental({ load: 0, protect: 0, sensitization: 0, state: 'none' })
+  }
+
+  function mentalInfo() {
+    const st = MENTAL_STATES[mental.state] || MENTAL_STATES.none
+    return {
+      load: Math.round(mental.load * 10) / 10,
+      protect: Math.round(mental.protect * 10) / 10,
+      sensitization: Math.round(mental.sensitization * 10) / 10,
+      state: mental.state,
+      label: st.label,
+      since: mental.since,
+      adj: Object.fromEntries(HORMONES.map((h) => [h.id, Math.round(mental.adj[h.id] * 10) / 10])),
+    }
+  }
+
+  function state(now = Date.now()) {
+    return { hour: Math.round(hourOf(now) * 100) / 100, items: snapshot(now), diseases: diseases(now), cycle: cycleInfo(now), mood: moodInfo(), mental: mentalInfo() }
+  }
+
+  return { tick, snapshot, curveOf, push, inject, takeDrug, reset, applyScenario, diseases, triggerDisease, reliefDisease, cureDisease, state, pulse, disease, diseaseAdj, cycle, cycleInfo, setCycleDay, advanceCycle, resetCycle, setMood, clearMood, moodInfo, mood, setMental, clearMental, mentalInfo, mental }
 }
 
 const STYLE_HINTS = {
@@ -457,13 +608,31 @@ const STYLE_HINTS = {
   testosterone: '睾酮高：更敢顶，但不攻击身份。',
 }
 
-export function renderStateText(items, diseases = [], cycle = null, legacy = null) {
+const MOOD_HINTS = {
+  happy: '开心：语气松一点，可以多一点轻快。',
+  excited: '兴奋：可以多展开，但仍先给结论。',
+  anxious: '焦虑：句子更短，先给结论，别铺垫。',
+  angry: '生气：语气硬一点，但不攻击人、不翻旧账。',
+  sad: '低落：少感叹，语速放慢，别硬撑。',
+  tired: '疲惫：能省则省，短句优先。',
+  close: '亲密：语气软一点，可以多一句关心。',
+}
+
+const MENTAL_HINTS = {
+  depressive: '抑郁样（示意）：话少但不冷，别劝、别总结人生。',
+  anxiety: '焦虑样（示意）：先给确定的信息，别抛一串不确定的选项。',
+  psychosis: '精神病样（示意）：只作语气参考，不做任何诊断或症状描述。',
+}
+
+export function renderStateText(items, diseases = [], cycle = null, legacy = null, mood = null, mental = null, redact = true) {
+  const tier = (x) => (x >= 65 ? '偏高' : x <= 35 ? '偏低' : '正常')
+  const num = (x) => (redact ? '' : ` ${Math.round(x)}`)
   const active = (Array.isArray(diseases) ? diseases : []).filter((d) => d && d.severity > 0)
     .sort((a, b) => b.severity - a.severity)
     .slice(0, 2)
   const list = Array.isArray(items) ? items : []
   const byId = Object.fromEntries(list.map((it) => [it.id, it]))
-  const v = (id) => (byId[id] ? Math.round(byId[id].value) : '—')
+  const v = (id) => (byId[id] ? (redact ? tier(byId[id].value) : Math.round(byId[id].value)) : '—')
   const cyc = cycle && typeof cycle === 'object' && cycle.day ? cycle : null
   const overlap = legacyOverlap()
   const legacyLine = legacy && legacy.detected
@@ -479,11 +648,27 @@ export function renderStateText(items, diseases = [], cycle = null, legacy = nul
       ovulation: '排卵期：精力好，可以多展开一点。',
     })[cyc.phase] || ''
     : ''
+  const mo = mood && typeof mood === 'object' && mood.id && mood.id !== 'calm' && Number(mood.intensity) > 0 ? mood : null
+  const moodAdjText = mo && mo.adj
+    ? Object.entries(mo.adj)
+      .filter(([, v]) => Math.abs(Number(v)) >= 0.5)
+      .slice(0, 4)
+      .map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`)
+      .join(' / ')
+    : ''
+  const moodLine = mo ? `心情：${mo.label} ${Math.round(mo.intensity)}${moodAdjText ? `（${moodAdjText}）` : ''}` : ''
+  const mt = mental && typeof mental === 'object'
+    && (Number(mental.load) > 0 || (mental.state && mental.state !== 'none')) ? mental : null
+  const mentalLine = mt
+    ? `负荷 ${Math.round(Number(mental.load) || 0)}/100${Number(mental.protect) > 0 ? `（保护 ${Math.round(Number(mental.protect))}）` : ''}${mental.state && mental.state !== 'none' ? ` · 状态：${mental.label || mental.state}` : ''}`
+    : ''
   if (list.length === 0) {
-    const sick = active.length ? `当前状态：${active.map((d) => `${d.name} ${d.severity}`).join('；')}。` : ''
+    const sick = active.length ? `当前状态：${active.map((d) => `${d.name}（${tier(d.severity)}）`).join('；')}。` : ''
     return [
       '【肥鱼身体状态 · 仅影响语气与风格】',
       sick || '各项激素大体平稳。',
+      moodLine,
+      mentalLine,
       cycLine,
       cycHint,
       legacyLine,
@@ -493,24 +678,28 @@ export function renderStateText(items, diseases = [], cycle = null, legacy = nul
   const high = list.filter((i) => i.value >= 65).sort((a, b) => b.value - a.value)
   const low = list.filter((i) => i.value <= 35).sort((a, b) => a.value - b.value)
   const parts = []
-  if (high.length) parts.push(high.slice(0, 3).map((i) => `${i.name} ${Math.round(i.value)} 偏高`).join('；'))
-  if (low.length) parts.push(low.slice(0, 3).map((i) => `${i.name} ${Math.round(i.value)} 偏低`).join('；'))
+  if (high.length) parts.push(high.slice(0, 3).map((i) => `${i.name}${num(i.value)} 偏高`).join('；'))
+  if (low.length) parts.push(low.slice(0, 3).map((i) => `${i.name}${num(i.value)} 偏低`).join('；'))
   const body = parts.length ? `${parts.join('。')}。` : '各项激素大体平稳。'
   const hints = []
   if (cycHint) hints.push(cycHint)
+  if (mo && MOOD_HINTS[mo.id]) hints.push(MOOD_HINTS[mo.id])
+  if (mt && MENTAL_HINTS[mt.state]) hints.push(MENTAL_HINTS[mt.state])
   for (const i of high) {
     if (STYLE_HINTS[i.id] && !hints.includes(STYLE_HINTS[i.id])) hints.push(STYLE_HINTS[i.id])
   }
   if (low.some((i) => i.id === 'melatonin')) hints.push('褪黑素低：白天模式，正常节奏。')
   const sickLines = []
   for (const d of active) {
-    sickLines.push(`${d.name} ${d.severity}（${d.tier === 'flare' ? '重' : d.tier === 'ache' ? '中度' : '轻'}）：${d.bodyText}`)
+    sickLines.push(`${d.name}（${tier(d.severity)}，${d.tier === 'flare' ? '重' : d.tier === 'ache' ? '中度' : '轻'}）：${d.bodyText}`)
     if (d.voice && !hints.includes(d.voice)) hints.push(d.voice)
   }
   const hintText = hints.length ? `建议：${hints.slice(0, 4).join(' ')}` : '建议：按平时语气。'
   return [
     '【肥鱼身体状态 · 仅影响语气与风格】',
     body,
+    moodLine,
+    mentalLine,
     cycLine,
     sickLines.length ? `疾病：${sickLines.join('；')}` : '',
     hintText,
@@ -623,16 +812,30 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  const view = () => {
+  const view = (mask = false) => {
     refreshLegacy()
     const s = engine.state()
+    const items = mask
+      ? s.items.map((x) => ({ id: x.id, name: x.name, organ: x.organ, level: levelOf(x.value) }))
+      : s.items
+    const diseases = mask
+      ? (s.diseases || []).map((d) => ({ slug: d.slug, name: d.name, organ: d.organ, level: levelOf(d.severity), tier: d.tier }))
+      : s.diseases
+    const cycle = mask && s.cycle
+      ? { day: s.cycle.day, length: s.cycle.length, phase: s.cycle.phase, phaseLabel: s.cycle.phaseLabel, ovDay: s.cycle.ovDay }
+      : s.cycle
+    const mood = mask && s.mood
+      ? { id: s.mood.id, label: s.mood.label, intensity: s.mood.intensity, since: s.mood.since }
+      : s.mood
     return {
       ok: true,
       now: Date.now(),
       hour: s.hour,
-      items: s.items,
-      diseases: s.diseases,
-      cycle: s.cycle,
+      items,
+      diseases,
+      cycle,
+      mood,
+      masked: Boolean(mask),
       settings: { injectPrompt: state.injectPrompt, tickSeconds: state.tickSeconds },
       legacy: {
         detected: legacy.detected,
@@ -643,7 +846,7 @@ export function apply(ctx, config = {}) {
         takeover: takeover ? takeover.mode : 'none',
         detail: takeover ? (takeover.reason || `denied ${takeover.denied ? takeover.denied.length : 0} tools`) : '',
       },
-      preview: renderStateText(s.items, s.diseases, s.cycle, legacy),
+      preview: renderStateText(s.items, s.diseases, s.cycle, legacy, s.mood, s.mental),
       scenarios: Object.values(SCENARIOS).map((x) => ({ id: x.id, label: x.label })),
       drugs: DRUGS.map((x) => ({ id: x.id, name: x.name, note: x.note, intro: x.intro, effects: x.push, relief: x.relief || null })),
     }
@@ -726,6 +929,39 @@ export function apply(ctx, config = {}) {
           else send(200, view())
           return
         }
+        if (body.action === 'mood') {
+          const out = engine.setMood({
+            id: body.mood,
+            label: body.label,
+            intensity: body.intensity,
+            valence: body.valence,
+            arousal: body.arousal,
+            effects: body.effects,
+          })
+          send(200, { ...out, ...view() })
+          return
+        }
+        if (body.action === 'moodClear') {
+          engine.clearMood()
+          send(200, view())
+          return
+        }
+        if (body.action === 'mental') {
+          const out = engine.setMental({
+            load: body.load,
+            protect: body.protect,
+            sensitization: body.sensitization,
+            state: body.state,
+          })
+          if (!out.ok) send(400, out)
+          else send(200, view())
+          return
+        }
+        if (body.action === 'mentalClear') {
+          engine.clearMental()
+          send(200, view())
+          return
+        }
         if (body.action === 'settings') {
           const next = { ...readSettings(), injectPrompt: Boolean(body.injectPrompt) }
           writeSettings(next)
@@ -754,7 +990,7 @@ export function apply(ctx, config = {}) {
         text: () => {
           refreshLegacy()
           const s = engine.state()
-          return renderStateText(s.items, s.diseases, s.cycle, legacy)
+          return renderStateText(s.items, s.diseases, s.cycle, legacy, s.mood, s.mental)
         },
       }), 'fatfish-endocrine: prompt section')
     })
@@ -767,7 +1003,7 @@ export function apply(ctx, config = {}) {
       parameters: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['status', 'preview', 'push', 'inject', 'drug', 'scenario', 'trigger', 'relief', 'cure', 'cycle', 'cycleAdvance', 'cycleSet', 'cycleReset'] },
+          action: { type: 'string', enum: ['status', 'preview', 'push', 'inject', 'drug', 'scenario', 'trigger', 'relief', 'cure', 'cycle', 'cycleAdvance', 'cycleSet', 'cycleReset', 'mood', 'moodClear', 'mental', 'mentalClear'] },
           hormone: { type: 'string', description: '激素 id，如 cortisol、melatonin、estradiol' },
           delta: { type: 'number', description: '推多少（-80..80；inject 时 -60..60）' },
           drug: { type: 'string', description: '药物 id，如 coffee、melatonin、ibuprofen、levothyroxine' },
@@ -776,6 +1012,12 @@ export function apply(ctx, config = {}) {
           relief: { type: 'string', description: '缓解项 id，如 dark' },
           day: { type: 'number', description: '周期第几天（1..28）' },
           n: { type: 'number', description: 'cycleAdvance 推进几天，默认 1' },
+          mood: { type: 'string', description: '心情 id（由 fatfish-mood 插件提供，如 anxious/angry/happy）' },
+          intensity: { type: 'number', description: '心情强度 0..100' },
+          load: { type: 'number', description: '累积负荷 0..100（由 fatfish-mood 推送）' },
+          protect: { type: 'number', description: '保护值 0..100' },
+          sensitization: { type: 'number', description: '敏化 0..100' },
+          state: { type: 'string', description: '精神状态：none / depressive / anxiety / psychosis' },
         },
         required: ['action'],
       },
@@ -793,54 +1035,95 @@ export function apply(ctx, config = {}) {
       async execute(args = {}) {
         if (args.action === 'push') {
           const out = engine.push(args.hormone, args.delta)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'inject') {
           const out = engine.inject(args.hormone, args.delta == null ? 20 : args.delta)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'drug') {
           const out = engine.takeDrug(args.drug)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'scenario') {
           const out = engine.applyScenario(args.name)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'trigger') {
           const out = engine.triggerDisease(args.disease)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'relief') {
           const out = engine.reliefDisease(args.disease, args.relief)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'cure') {
           const out = engine.cureDisease(args.disease)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'cycle') {
           const s = engine.state()
-          return { ok: true, cycle: s.cycle, preview: renderStateText(s.items, s.diseases, s.cycle, legacy) }
+          return { ok: true, cycle: s.cycle, preview: renderStateText(s.items, s.diseases, s.cycle, legacy, s.mood, s.mental) }
         }
         if (args.action === 'cycleAdvance') {
           const out = engine.advanceCycle(args.n == null ? 1 : args.n)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'cycleSet') {
           const out = engine.setCycleDay(args.day)
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
         }
         if (args.action === 'cycleReset') {
           const out = engine.resetCycle()
-          return { ...out, ...view() }
+          return { ...out, ...view(true) }
+        }
+        if (args.action === 'mood') {
+          const out = engine.setMood({ id: args.mood, intensity: args.intensity })
+          return { ...out, ...view(true) }
+        }
+        if (args.action === 'moodClear') {
+          engine.clearMood()
+          return view(true)
+        }
+        if (args.action === 'mental') {
+          const out = engine.setMental({
+            load: args.load,
+            protect: args.protect,
+            sensitization: args.sensitization,
+            state: args.state,
+          })
+          return { ...out, ...view(true) }
+        }
+        if (args.action === 'mentalClear') {
+          engine.clearMental()
+          return view(true)
         }
         if (args.action === 'preview') {
           const s = engine.state()
-          return { ok: true, preview: renderStateText(s.items, s.diseases, s.cycle, legacy) }
+          return { ok: true, preview: renderStateText(s.items, s.diseases, s.cycle, legacy, s.mood, s.mental) }
         }
-        return view()
+        return view(true)
       },
     })
+  }
+
+  // 对外 service：给 fatfish-mood 这类情绪插件直接调用，避免它们走 HTTP 猜端口。
+  const api = {
+    version: 1,
+    hormoneIds: HORMONES.map((h) => h.id),
+    getView: () => view(),
+    getState: () => engine.state(),
+    setMood: (m) => engine.setMood(m),
+    clearMood: () => engine.clearMood(),
+    moodInfo: () => engine.moodInfo(),
+    setMental: (m) => engine.setMental(m),
+    clearMental: () => engine.clearMental(),
+    mentalInfo: () => engine.mentalInfo(),
+  }
+  try {
+    if (typeof ctx.provide === 'function') ctx.provide('fatfishEndocrine', api)
+    else if (typeof ctx.set === 'function') ctx.set('fatfishEndocrine', api)
+  } catch {
+    // 宿主不支持 provide/set 时，mood 插件会降级为只写提示词、不改激素
   }
 }

@@ -1,3 +1,6 @@
 node_modules/
 plugin/preview/panel.html
 *.log
+video/intro.mp4
+video/v/
+video/sheet.png

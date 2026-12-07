@@ -645,6 +645,7 @@ const MENTAL_HINTS = {
 
 export function renderStateText(items, diseases = [], cycle = null, legacy = null, mood = null, mental = null, redact = true) {
   const tier = (x) => (x >= 65 ? '偏高' : x <= 35 ? '偏低' : '正常')
+  const levelOf = (x) => (x >= 65 ? '偏高' : x >= 35 ? '中等' : '偏低')
   const num = (x) => (redact ? '' : ` ${Math.round(x)}`)
   const active = (Array.isArray(diseases) ? diseases : []).filter((d) => d && d.severity > 0)
     .sort((a, b) => b.severity - a.severity)
@@ -668,18 +669,24 @@ export function renderStateText(items, diseases = [], cycle = null, legacy = nul
     })[cyc.phase] || ''
     : ''
   const mo = mood && typeof mood === 'object' && mood.id && mood.id !== 'calm' && Number(mood.intensity) > 0 ? mood : null
-  const moodAdjText = mo && mo.adj
+  const moodAdjText = !redact && mo && mo.adj
     ? Object.entries(mo.adj)
       .filter(([, v]) => Math.abs(Number(v)) >= 0.5)
       .slice(0, 4)
       .map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`)
       .join(' / ')
     : ''
-  const moodLine = mo ? `心情：${mo.label} ${Math.round(mo.intensity)}${moodAdjText ? `（${moodAdjText}）` : ''}` : ''
+  const moodLine = mo
+    ? `心情：${mo.label}${redact ? `（强度${levelOf(Number(mo.intensity))}）` : ` ${Math.round(mo.intensity)}`}${moodAdjText ? `（${moodAdjText}）` : ''}`
+    : ''
   const mt = mental && typeof mental === 'object'
     && (Number(mental.load) > 0 || (mental.state && mental.state !== 'none')) ? mental : null
+  const mLoad = mt ? Number(mental.load) || 0 : 0
+  const mProtect = mt ? Number(mental.protect) || 0 : 0
   const mentalLine = mt
-    ? `负荷 ${Math.round(Number(mental.load) || 0)}/100${Number(mental.protect) > 0 ? `（保护 ${Math.round(Number(mental.protect))}）` : ''}${mental.state && mental.state !== 'none' ? ` · 状态：${mental.label || mental.state}` : ''}`
+    ? (redact
+      ? `负荷${levelOf(mLoad)}${mProtect > 0 ? '（保护中）' : ''}${mental.state && mental.state !== 'none' ? ` · 状态：${mental.label || mental.state}` : ''}`
+      : `负荷 ${Math.round(mLoad)}/100${mProtect > 0 ? `（保护 ${Math.round(mProtect)}）` : ''}${mental.state && mental.state !== 'none' ? ` · 状态：${mental.label || mental.state}` : ''}`)
     : ''
   if (list.length === 0) {
     const sick = active.length ? `当前状态：${active.map((d) => `${d.name}（${tier(d.severity)}）`).join('；')}。` : ''

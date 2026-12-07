@@ -1,6 +1,6 @@
 # dsh-fatfish-endocrine
 
-给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的一条「内分泌系统」插件：14 个腺体激素的昼夜节律、28 天月经周期、事件脉冲、17 个内置疾病、强行治疗（打激素/吃药）与点开科普。右侧栏实时面板，提示词注入默认关闭——打开也只改语气与风格，不参与拒绝、权限和不可逆动作的判定。
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的一条「内分泌系统」插件：14 个腺体激素的昼夜节律、28 天月经周期、事件脉冲、17 个内置疾病、强行治疗（打激素/吃药）与点开科普。v0.7 起加「心情」与「精神状态」（抑郁样/焦虑样/精神病样 + 稀有四档，均标示意）两层。右侧栏实时面板，提示词注入默认关闭——打开也只改语气与风格，不参与拒绝、权限和不可逆动作的判定。
 
 ![面板](plugin/preview/panel.png)
 
@@ -25,7 +25,7 @@ cd plugin
 node test/selfcheck.mjs
 ```
 
-期望 `SELF-CHECK PASS  pass=89 fail=0`。
+期望 `SELF-CHECK PASS  pass=124 fail=0`。
 
 ## 结构
 
@@ -36,7 +36,7 @@ plugin/                 # 插件本体
   diseases.js           # 17 个内置疾病（collect-diseases.mjs 生成，勿手改）
   cordis.patch.yml      # bundle patch（默认 injectPrompt: false）
   docs/DETAIL.md        # 完整设计说明（含参数表）
-  test/selfcheck.mjs    # 89 项离线断言
+  test/selfcheck.mjs    # 124 项离线断言
   preview/              # 静态预览与截图脚本
 disease-hormone-map.json    # 40 个病 × 内分泌轴的映射与证据（单一数据源）
 disease-hormone-map.md      # 由 build-map.mjs 生成的可读版
@@ -59,3 +59,4 @@ pubmed-query.mjs / pubmed-out.json   # PubMed E-utilities 检索原始返回
 ## License
 
 MIT
+

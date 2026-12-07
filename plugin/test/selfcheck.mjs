@@ -324,6 +324,9 @@ ok('心情推高皮质醇', anxCort > baseCort + 5, `${baseCort.toFixed(1)} -> $
 ok('moodInfo 记录强度', m0.moodInfo().intensity === 100)
 const moodText = renderStateText(m0.snapshot(T0 + 1200000), m0.diseases(T0 + 1200000), m0.cycleInfo(T0 + 1200000), null, m0.moodInfo())
 ok('注入文本带心情行', moodText.includes('心情：焦虑'))
+ok('脱敏：心情段不带强度数字', !/心情：焦虑\s*\d/.test(moodText) && moodText.includes('强度偏高'))
+const moodRaw = renderStateText(m0.snapshot(T0 + 1200000), m0.diseases(T0 + 1200000), m0.cycleInfo(T0 + 1200000), null, m0.moodInfo(), null, false)
+ok('redact=false 时心情保留强度与激素偏移', /心情：焦虑\s*100/.test(moodRaw) && /cortisol \+\d/.test(moodRaw))
 ok('注入文本心情段有边界句', moodText.includes('判定不读取本段'))
 m0.clearMood()
 m0.tick(T0 + 3600000)
@@ -355,7 +358,10 @@ ok('mentalInfo 记录负荷', m0.mentalInfo().load === 60)
 {
   const s = m0.state(T0 + 12000000 + 3600000)
   const text = renderStateText(s.items, s.diseases, s.cycle, null, s.mood, s.mental)
-  ok('注入文本带负荷行', text.includes('负荷 60'))
+  ok('注入文本带负荷档位', text.includes('负荷中等') && text.includes('保护中'))
+  ok('脱敏：精神状态数值不进注入文本', !/负荷\s*\d/.test(text) && !text.includes('/100'))
+  const raw = renderStateText(s.items, s.diseases, s.cycle, null, s.mood, s.mental, false)
+  ok('redact=false 时负荷数值保留', raw.includes('负荷 60/100') && raw.includes('保护 20'))
   ok('注入文本带状态标签', text.includes('抑郁样（示意）'))
   ok('精神状态段保留边界句', text.includes('判定不读取本段'))
 }
@@ -388,3 +394,4 @@ if (failures.length) {
   for (const f of failures) console.log(' - ' + f)
   process.exit(1)
 }
+

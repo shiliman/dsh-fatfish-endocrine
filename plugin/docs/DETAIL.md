@@ -293,5 +293,6 @@ SELF-CHECK PASS  pass=89 fail=0
 - 想临时看原始数值：`fatfish_endocrine(action='status')` 返回的 items 里本来就有（工具返回值不经注入段）。
 - 注入段（`injectPrompt: true` 时注册）永远走 redact 版；面板、预览、工具返回值不受影响。
 - 自检有断言：注入文本不出现 `cortisol 64` 这类「名 + 数字」组合。
+- 心情强度与精神状态负荷同样走脱敏：注入文本是「心情：焦虑（强度偏高）」「负荷中等（保护中）」，数字只在 edact=false 时出现。v0.8.1 补齐了此前这两层漏接 redact 的问题（旧版会漏出「焦虑 70」「负荷 60/100」）。
 
 工具这一侧同样脱敏：`fatfish_endocrine` 的所有 action 都走 `view(true)`，返回的是 `{ id, name, organ, level }`（level 只有偏高/偏低/正常），疾病返回 `{ slug, name, level, tier }`，周期只给第几天与阶段，`masked: true`。要原始数值走两条给主人的路：面板界面，或 `GET /fatfish-endocrine` 路由。工具里没有 `raw` 开关——留它就是留后门。

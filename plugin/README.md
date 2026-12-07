@@ -4,7 +4,7 @@
 
 - 详细说明：[docs/DETAIL.md](docs/DETAIL.md)（周期见 2.6 节，旧插件共存见 2.7 节，强行治疗见 2.8 节）
 - 源码：`index.js`（host）、`client.js`（右侧栏 + 设置页）、`diseases.js`（17 个内置疾病，由 `collect-diseases.mjs` 生成）
-- 自检：`test/selfcheck.mjs`（120 项断言，离线，不装、不启动宿主）
+- 自检：`test/selfcheck.mjs`（124 项断言，离线，不装、不启动宿主）
 
 ## 跑自检
 
@@ -13,9 +13,10 @@ cd plugin
 node test/selfcheck.mjs     # 需要 Node ≥ 20
 ```
 
-期望：`SELF-CHECK PASS  pass=120 fail=0`（会另打一行 `INFO 安装状态：…`，装没装都不判红）。
+期望：`SELF-CHECK PASS  pass=124 fail=0`（会另打一行 `INFO 安装状态：…`，装没装都不判红）。
 
 ## 安装
 
 本包是标准 DSH bundle：`package.json` 里声明了 `dsh.bundle.patch` 与 `dsh.client`，`cordis.patch.yml` 插入 `dsh-fatfish-endocrine` 本身（默认 `injectPrompt: false`）。用 `plugin_manager install_bundle` 指到本目录（或 `link:`）即可；卸载 `remove_bundle` 并清掉 profile `node_modules` 里的残留链接。
+
 
